@@ -8,17 +8,11 @@ updates:
     schedule:
       interval: "daily"
 
+  # One entry covers every submodule in .gitmodules. Staggered so updates
+  # land in dependency order: commonItems on the 1st, Fronter on the 4th,
+  # converters on the 7th (06:00 UTC).
   - package-ecosystem: "gitsubmodule"
-    directory: "external/bitmap"
+    directory: "/"
     schedule:
-      interval: "daily"
-
-  - package-ecosystem: "gitsubmodule"
-    directory: "external/common_items"
-    schedule:
-      interval: "daily"
-
-  - package-ecosystem: "gitsubmodule"
-    directory: "external/Fronter"
-    schedule:
-      interval: "daily"
+      interval: "cron"
+      cronjob: "0 6 7 * *"
