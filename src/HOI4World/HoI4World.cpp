@@ -6,6 +6,7 @@
 #include "src/Configuration.h"
 #include "src/HOI4World/Characters/CharacterFactory.h"
 #include "src/HOI4World/Characters/CharactersFactory.h"
+#include "src/HOI4World/CountryColors.h"
 #include "src/HOI4World/Decisions/Decisions.h"
 #include "src/HOI4World/Diplomacy/Faction.h"
 #include "src/HOI4World/Events/Events.h"
@@ -291,6 +292,7 @@ HoI4::World::World(const Vic2::World& sourceWorld,
 	convertWars(sourceWorld, provinceMapper);
 	addDominions(countryMapperFactory);
 	addUnrecognizedNations(countryMapperFactory, provinceMapper, sourceWorld);
+	adjustCountryColors();
 	states->addCoresToCorelessStates(sourceWorld.getCountries(),
 		 provinceMapper,
 		 sourceWorld.getProvinces(),
@@ -759,6 +761,28 @@ void HoI4::World::CalculateStateAvrgPopPerProv()
 		}
 	}
 }
+
+void HoI4::World::adjustCountryColors()
+{
+	Log(LogLevel::Info) << "\tAdjusting country colors";
+
+	std::map<std::string, CountryColor> countryColors;
+	for (const auto& [tag, country]: countries)
+	{
+		CountryColor countryColor{.color = country->getColor()};
+		if (const auto overlord = country->getPuppetMaster(); overlord)
+		{
+			countryColor.overlord = overlord->getTag();
+		}
+		countryColors.emplace(tag, countryColor);
+	}
+
+	for (const auto& [tag, color]: HoI4::adjustCountryColors(countryColors))
+	{
+		countries.at(tag)->setColor(color);
+	}
+}
+
 
 void HoI4::World::addDominions(Mappers::CountryMapper::Factory& countryMapperFactory)
 {
