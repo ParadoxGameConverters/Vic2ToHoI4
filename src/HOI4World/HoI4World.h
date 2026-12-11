@@ -184,6 +184,7 @@ class World: commonItems::parser
 	void CalculateStateAvrgPopPerProv();
 	void addDominions(Mappers::CountryMapper::Factory& countryMapperFactory);
 	void transferPuppetsToDominions();
+	void addTechnologySharingGroupLocalisations();
 	void addUnrecognizedNations(Mappers::CountryMapper::Factory& countryMapperFactory,
 		 const Mappers::ProvinceMapper& provinceMapper,
 		 const Vic2::World& sourceWorld);

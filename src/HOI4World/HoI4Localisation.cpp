@@ -1587,6 +1587,17 @@ void HoI4::Localisation::updateLocalisationText(const std::string& key,
 }
 
 
+void HoI4::Localisation::addTechnologySharingGroupLocalisations(const std::string& overlordTag)
+{
+	for (auto& localisationsInLanguage: countryLocalisations | std::views::values)
+	{
+		localisationsInLanguage[overlordTag + "_research_name"] = "$" + overlordTag + "_ADJ$ Research";
+		localisationsInLanguage[overlordTag + "_research_desc"] =
+			 "Reduced research time for technologies researched by $" + overlordTag + "$ and its subjects.";
+	}
+}
+
+
 void HoI4::Localisation::addCharacterLocalisation(const std::string& id, const std::string& name)
 {
 	characterLocalisations_["braz_por"].emplace(id, name);
