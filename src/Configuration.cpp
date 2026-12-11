@@ -6,6 +6,7 @@
 #include "external/common_items/OSCompatibilityLayer.h"
 #include "external/common_items/ParserHelpers.h"
 #include <algorithm>
+#include <cctype>
 #include <fstream>
 #include <vector>
 
@@ -52,7 +53,30 @@ Configuration::Factory::Factory()
 		Log(LogLevel::Info) << "\tVictoria 2 install path is " << configuration->Vic2Path.string();
 	});
 	registerKeyword("targetGameModPath", [this](std::istream& theStream) {
-		Log(LogLevel::Info) << "\tHoI4 mod path is " << commonItems::getString(theStream);
+		const std::string modPath = commonItems::getString(theStream);
+		Log(LogLevel::Info) << "\tHoI4 mod path is " << modPath;
+
+		if (std::ranges::any_of(modPath, [](const char c) {
+				 return static_cast<unsigned char>(c) > 127;
+			 }))
+		{
+			Log(LogLevel::Warning) << "Your HoI4 mod folder " << modPath
+										  << " has non-English characters in it. Hearts of Iron 4 may not load the converted mod"
+										  << " from there. If it doesn't show up in the launcher, publish it to Steam Workshop"
+										  << " as hidden and subscribe to it.";
+		}
+
+		std::string lowerModPath = modPath;
+		std::ranges::transform(lowerModPath, lowerModPath.begin(), [](const unsigned char c) {
+			return static_cast<char>(std::tolower(c));
+		});
+		if (lowerModPath.find("onedrive") != std::string::npos)
+		{
+			Log(LogLevel::Warning) << "Your HoI4 mod folder " << modPath
+										  << " is in OneDrive. Hearts of Iron 4 may not load the converted mod from there. If it"
+										  << " doesn't show up in the launcher, publish it to Steam Workshop as hidden and"
+										  << " subscribe to it, or move your Documents out of OneDrive.";
+		}
 	});
 	registerKeyword("selectedMods", [this](std::istream& theStream) {
 		const auto& theList = commonItems::stringList{theStream}.getStrings();
