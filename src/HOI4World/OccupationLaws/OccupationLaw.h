@@ -17,6 +17,7 @@ class OccupationLaw
 	class Factory;
 	[[nodiscard]] const auto& getName() const { return name; }
 	[[nodiscard]] const auto& getIcon() const { return icon; }
+	[[nodiscard]] const auto& getMissingGarrisonLaw() const { return missingGarrisonLaw; }
 	[[nodiscard]] const auto& getDefaultLaw() const { return defaultLaw; }
 	[[nodiscard]] const auto& getSoundEffect() const { return soundEffect; }
 	[[nodiscard]] const auto& getVisible() const { return visible; }
@@ -27,6 +28,7 @@ class OccupationLaw
 
 	void setName(std::string _name) { name = std::move(_name); }
 	void setIcon(int _icon) { icon = _icon; }
+	void setMissingGarrisonLaw(bool _missingGarrisonLaw) { missingGarrisonLaw = _missingGarrisonLaw; }
 	void setDefaultLaw(bool _defaultLaw) { defaultLaw = _defaultLaw; }
 	void setSoundEffect(std::string _soundEffect) { soundEffect = std::move(_soundEffect); }
 	void setVisible(std::string _visible) { visible = std::move(_visible); }
@@ -41,6 +43,7 @@ class OccupationLaw
   private:
 	std::string name;
 	int icon = 0;
+	bool missingGarrisonLaw = false;
 	bool defaultLaw = false;
 	std::string soundEffect;
 	std::optional<std::string> visible;
