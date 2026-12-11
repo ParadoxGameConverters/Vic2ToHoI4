@@ -6,6 +6,7 @@
 #include "src/HOI4World/Diplomacy/HoI4War.h"
 #include "src/HOI4World/HoI4Localisation.h"
 #include "src/HOI4World/HoI4World.h"
+#include "src/HOI4World/LastElection.h"
 #include "src/HOI4World/MilitaryMappings/MilitaryMappings.h"
 #include "src/HOI4World/Names/Names.h"
 #include "src/Mappers/Country/CountryMapper.h"
@@ -43,7 +44,7 @@ HoI4::Country::Country(std::string tag,
 	 primaryCultureGroup(sourceCountry.getPrimaryCultureGroup().value_or("no_culture")),
 	 rulingParty(sourceCountry.getRulingParty()), parties(sourceCountry.getActiveParties()),
 	 oldGovernment(sourceCountry.getGovernment()), upperHouseComposition(sourceCountry.getUpperHouseComposition()),
-	 lastElection(sourceCountry.getLastElection())
+	 lastElection(convertLastElection(sourceCountry.getLastElection()))
 {
 	std::seed_seq seed{tag[0], tag[1], tag[2]};
 	generator.seed(seed);
