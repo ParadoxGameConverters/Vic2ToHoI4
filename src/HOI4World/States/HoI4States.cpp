@@ -11,6 +11,7 @@
 #include "src/HOI4World/Map/Resources.h"
 #include "src/HOI4World/States/HoI4State.h"
 #include "src/HOI4World/States/StateCategories.h"
+#include "src/HOI4World/States/StateResources.h"
 #include "src/Mappers/Buildings/LandmarksMapper.h"
 #include "src/Mappers/Country/CountryMapper.h"
 #include "src/Maps/ProvinceDefinitions.h"
@@ -724,17 +725,34 @@ void HoI4::States::addLandmarks(const Mappers::LandmarksMapper& landmarksMapper)
 }
 
 
-void HoI4::States::convertResources(const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries)
+namespace
 {
-	const Resources resource_map;
 
-	for (auto& state: states | std::views::values)
+std::map<int, float> GetResourceMultipliers(const std::map<int, HoI4::State>& states,
+	 const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries)
+{
+	std::map<int, float> resource_multipliers;
+	for (const auto& [id, state]: states)
 	{
 		float resource_multiplier = 0.0F;
 		if (const auto owner = countries.find(state.getOwner()); owner != countries.end())
 		{
 			resource_multiplier = owner->second->GetResourcesMultiplier();
 		}
+		resource_multipliers.emplace(id, resource_multiplier);
+	}
+
+	return resource_multipliers;
+}
+
+
+void AddConvertedResources(const std::map<int, float>& resource_multipliers, std::map<int, HoI4::State>& states)
+{
+	const HoI4::Resources resource_map;
+
+	for (auto& [id, state]: states)
+	{
+		const float resource_multiplier = resource_multipliers.at(id);
 
 		std::map<std::string, float> state_resources;
 		for (const auto province_number: state.getProvinces())
@@ -753,14 +771,55 @@ void HoI4::States::convertResources(const std::map<std::string, std::shared_ptr<
 			}
 		}
 	}
+}
 
-	Log(LogLevel::Info) << "\tConverted resources:";
+
+HoI4::StateResources GetScaledResources(const std::map<int, HoI4::DefaultState>& default_states,
+	 const std::map<int, int>& province_to_state_id_map,
+	 const std::map<int, float>& resource_multipliers)
+{
+	// a state of a country with all the technologies gets three times the share of a state of a country with none
+	constexpr double base_weight = 0.5;
+	std::map<int, double> state_weights;
+	for (const auto& [id, resource_multiplier]: resource_multipliers)
+	{
+		state_weights.emplace(id, base_weight + resource_multiplier);
+	}
+
+	return HoI4::DistributeScaledResources(default_states, province_to_state_id_map, state_weights);
+}
+
+
+void AddResourcesToStates(const HoI4::StateResources& state_resources, std::map<int, HoI4::State>& states)
+{
+	for (const auto& [id, resources]: state_resources)
+	{
+		const auto state = states.find(id);
+		if (state == states.end())
+		{
+			continue;
+		}
+		for (const auto& [resource, amount]: resources)
+		{
+			state->second.addResource(resource, amount);
+		}
+	}
+}
+
+
+// logs the total of each resource in the states, and returns the total of all of them
+template <typename StatesType, typename GetResourcesType>
+double LogTotalResources(const std::string& title, const StatesType& states, const GetResourcesType& get_resources)
+{
+	Log(LogLevel::Info) << title;
 	std::map<std::string, double> total_resources;
+	double total_of_all_resources = 0.0;
 	for (const auto& state: states | std::views::values)
 	{
-		for (const auto& [resource, amount]: state.getResources())
+		for (const auto& [resource, amount]: get_resources(state))
 		{
 			total_resources[resource] += amount;
+			total_of_all_resources += amount;
 		}
 	}
 	for (const auto& [resource, amount]: total_resources)
@@ -768,18 +827,43 @@ void HoI4::States::convertResources(const std::map<std::string, std::shared_ptr<
 		Log(LogLevel::Info) << "\t\t" << resource << ": " << amount;
 	}
 
-	Log(LogLevel::Info) << "\tDefault resources:";
-	std::map<std::string, double> default_resources;
-	for (const auto& state: defaultStates_ | std::views::values)
+	return total_of_all_resources;
+}
+
+} // namespace
+
+
+void HoI4::States::convertResources(const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries,
+	 resourcesOptions resourcesOption)
+{
+	const auto resource_multipliers = GetResourceMultipliers(states, countries);
+
+	if (resourcesOption == resourcesOptions::converted)
 	{
-		for (const auto& [resource, amount]: state.GetResources())
-		{
-			default_resources[resource] += amount;
-		}
+		AddConvertedResources(resource_multipliers, states);
 	}
-	for (const auto& [resource, amount]: default_resources)
+	else if (resourcesOption == resourcesOptions::scaled)
 	{
-		Log(LogLevel::Info) << "\t\t" << resource << ": " << amount;
+		AddResourcesToStates(GetScaledResources(defaultStates_, provinceToStateIDMap, resource_multipliers), states);
+	}
+	else
+	{
+		AddResourcesToStates(DistributeDefaultResources(defaultStates_, provinceToStateIDMap), states);
+	}
+
+	const double total_of_all_resources =
+		 LogTotalResources("\tConverted resources:", states, [](const State& state) -> const auto& {
+			 return state.getResources();
+		 });
+	const double total_of_all_default_resources =
+		 LogTotalResources("\tDefault resources:", defaultStates_, [](const DefaultState& state) -> const auto& {
+			 return state.GetResources();
+		 });
+
+	if (resourcesOption == resourcesOptions::converted && total_of_all_resources < total_of_all_default_resources / 2)
+	{
+		Log(LogLevel::Warning) << "The converted resources are less than half of the default ones. The save is probably "
+										  "too early for converted resources: try the vanilla or the scaled resources option.";
 	}
 }
 

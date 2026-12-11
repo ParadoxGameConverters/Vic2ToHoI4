@@ -29,6 +29,13 @@ enum class removeCoresOptions
 	extreme_removal
 };
 
+enum class resourcesOptions
+{
+	vanilla,
+	converted,
+	scaled
+};
+
 
 
 class Configuration
@@ -52,6 +59,7 @@ class Configuration
 	[[nodiscard]] const auto& getDebug() const { return debug; }
 	[[nodiscard]] const auto& getRemoveCores() const { return removeCores; }
 	[[nodiscard]] const auto& getCreateFactions() const { return createFactions; }
+	[[nodiscard]] const auto& getResources() const { return resources; }
 	[[nodiscard]] const auto& getPercentOfCommanders() const { return percentOfCommanders; }
 
 	[[nodiscard]] auto getNextLeaderID() { return leaderID++; }
@@ -77,6 +85,7 @@ class Configuration
 	bool debug = false;
 	removeCoresOptions removeCores = removeCoresOptions::remove_accepted_culture_by_owner;
 	bool createFactions = true;
+	resourcesOptions resources = resourcesOptions::vanilla;
 	float percentOfCommanders = 0.05F;
 
 	// set later
@@ -135,6 +144,11 @@ class Configuration::Builder
 	Builder& setRemoveCores(removeCoresOptions removeCores)
 	{
 		configuration->removeCores = removeCores;
+		return *this;
+	}
+	Builder& setResources(resourcesOptions resources)
+	{
+		configuration->resources = resources;
 		return *this;
 	}
 
