@@ -26,6 +26,7 @@
 
 
 class Configuration;
+enum class resourcesOptions;
 
 
 
@@ -79,7 +80,8 @@ class States: commonItems::parser
 	void convertAirBases(const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 const std::vector<std::shared_ptr<Country>>& greatPowers);
 	void addLandmarks(const Mappers::LandmarksMapper& landmarksMapper);
-	void convertResources(const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries);
+	void convertResources(const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries,
+		 resourcesOptions resourcesOption);
 	void putIndustryInStates(const std::map<std::string, double>& factoryWorkerRatios,
 		 const CoastalProvinces& theCoastalProvinces,
 		 const Configuration& theConfiguration);

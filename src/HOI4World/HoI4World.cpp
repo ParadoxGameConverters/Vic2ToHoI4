@@ -300,7 +300,7 @@ HoI4::World::World(const Vic2::World& sourceWorld,
 	determineCoresAndClaims();
 	Log(LogLevel::Progress) << "52%";
 	convertTechs();
-	states->convertResources(countries);
+	states->convertResources(countries, theConfiguration.getResources());
 	supplyZones->convertSupplyZones(*states);
 	strategicRegions->Convert(*states, *theMapData);
 	convertStrategies(sourceWorld, *states, provinceMapper);

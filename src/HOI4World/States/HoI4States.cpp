@@ -11,6 +11,7 @@
 #include "src/HOI4World/Map/Resources.h"
 #include "src/HOI4World/States/HoI4State.h"
 #include "src/HOI4World/States/StateCategories.h"
+#include "src/HOI4World/States/StateResources.h"
 #include "src/Mappers/Buildings/LandmarksMapper.h"
 #include "src/Mappers/Country/CountryMapper.h"
 #include "src/Maps/ProvinceDefinitions.h"
@@ -724,43 +725,88 @@ void HoI4::States::addLandmarks(const Mappers::LandmarksMapper& landmarksMapper)
 }
 
 
-void HoI4::States::convertResources(const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries)
+void HoI4::States::convertResources(const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries,
+	 resourcesOptions resourcesOption)
 {
-	const Resources resource_map;
-
-	for (auto& state: states | std::views::values)
+	std::map<int, float> resource_multipliers;
+	for (const auto& [id, state]: states)
 	{
 		float resource_multiplier = 0.0F;
 		if (const auto owner = countries.find(state.getOwner()); owner != countries.end())
 		{
 			resource_multiplier = owner->second->GetResourcesMultiplier();
 		}
+		resource_multipliers.emplace(id, resource_multiplier);
+	}
 
-		std::map<std::string, float> state_resources;
-		for (const auto province_number: state.getProvinces())
+	if (resourcesOption == resourcesOptions::converted)
+	{
+		const Resources resource_map;
+
+		for (auto& [id, state]: states)
 		{
-			for (const auto& [resource, amount]: resource_map.getResourcesInProvince(province_number))
+			const float resource_multiplier = resource_multipliers.at(id);
+
+			std::map<std::string, float> state_resources;
+			for (const auto province_number: state.getProvinces())
 			{
-				state_resources[resource] += static_cast<float>(amount) * resource_multiplier;
+				for (const auto& [resource, amount]: resource_map.getResourcesInProvince(province_number))
+				{
+					state_resources[resource] += static_cast<float>(amount) * resource_multiplier;
+				}
+			}
+			for (const auto& [resource, amount]: state_resources)
+			{
+				const int found_amount = static_cast<int>(amount);
+				if (found_amount > 0)
+				{
+					state.addResource(resource, found_amount);
+				}
 			}
 		}
-		for (const auto& [resource, amount]: state_resources)
+	}
+	else
+	{
+		StateResources state_resources;
+		if (resourcesOption == resourcesOptions::scaled)
 		{
-			const int found_amount = static_cast<int>(amount);
-			if (found_amount > 0)
+			// a state of a country with all the technologies gets three times the share of a state of a country with none
+			constexpr double base_weight = 0.5;
+			std::map<int, double> state_weights;
+			for (const auto& [id, resource_multiplier]: resource_multipliers)
 			{
-				state.addResource(resource, found_amount);
+				state_weights.emplace(id, base_weight + resource_multiplier);
+			}
+			state_resources = DistributeScaledResources(defaultStates_, provinceToStateIDMap, state_weights);
+		}
+		else
+		{
+			state_resources = DistributeDefaultResources(defaultStates_, provinceToStateIDMap);
+		}
+
+		for (const auto& [id, resources]: state_resources)
+		{
+			const auto state = states.find(id);
+			if (state == states.end())
+			{
+				continue;
+			}
+			for (const auto& [resource, amount]: resources)
+			{
+				state->second.addResource(resource, amount);
 			}
 		}
 	}
 
 	Log(LogLevel::Info) << "\tConverted resources:";
 	std::map<std::string, double> total_resources;
+	double total_of_all_resources = 0.0;
 	for (const auto& state: states | std::views::values)
 	{
 		for (const auto& [resource, amount]: state.getResources())
 		{
 			total_resources[resource] += amount;
+			total_of_all_resources += amount;
 		}
 	}
 	for (const auto& [resource, amount]: total_resources)
@@ -770,16 +816,24 @@ void HoI4::States::convertResources(const std::map<std::string, std::shared_ptr<
 
 	Log(LogLevel::Info) << "\tDefault resources:";
 	std::map<std::string, double> default_resources;
+	double total_of_all_default_resources = 0.0;
 	for (const auto& state: defaultStates_ | std::views::values)
 	{
 		for (const auto& [resource, amount]: state.GetResources())
 		{
 			default_resources[resource] += amount;
+			total_of_all_default_resources += amount;
 		}
 	}
 	for (const auto& [resource, amount]: default_resources)
 	{
 		Log(LogLevel::Info) << "\t\t" << resource << ": " << amount;
+	}
+
+	if (resourcesOption == resourcesOptions::converted && total_of_all_resources < total_of_all_default_resources / 2)
+	{
+		Log(LogLevel::Warning) << "The converted resources are less than half of the default ones. The save is probably "
+										  "too early for converted resources: try the vanilla or the scaled resources option.";
 	}
 }
 
