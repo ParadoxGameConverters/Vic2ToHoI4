@@ -1123,16 +1123,6 @@ technologies = {
 				has_war = yes
 				factor = 2
 			}
-			modifier = {
-				factor = 0
-				original_tag = GER
-				NOT = { has_completed_focus = GER_plan_z }
-			}
-			modifier = {
-				factor = 0
-				original_tag = SOV
-				NOT = { has_completed_focus = SOV_expand_the_red_fleet }
-			}
 		}
 
 		categories = {
@@ -1276,11 +1266,6 @@ technologies = {
 				factor = 2
 			}
 			
-			modifier = {
-				factor = 0
-				original_tag = SOV
-				NOT = { has_completed_focus = SOV_expand_the_red_fleet }
-			}
 
 			modifier = {
 				factor = 2
