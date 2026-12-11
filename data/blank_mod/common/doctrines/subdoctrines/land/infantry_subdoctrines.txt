@@ -701,7 +701,7 @@ peoples_war = {
     xp_type = army
 
     available = {
-        has_government = communism
+        has_communist_government = yes
     }
     visible = {
         has_dlc = "No Compromise, No Surrender"

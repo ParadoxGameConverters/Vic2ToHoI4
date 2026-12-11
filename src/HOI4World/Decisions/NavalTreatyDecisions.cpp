@@ -1,4 +1,5 @@
 #include "src/HOI4World/Decisions/NavalTreatyDecisions.h"
+#include <regex>
 #include <sstream>
 
 
@@ -25,6 +26,20 @@ void HoI4::NavalTreatyDecisions::updateDecisions(const std::set<std::string>& ma
 				newVisible += "\t\t\t}\n";
 				newVisible += "\t\t}";
 				decision.setVisible(newVisible);
+				decisionsCategory.replaceDecision(decision);
+			}
+			else if ((decision.getName() == "MTG_cheat_on_treaty_democratic") && !majorIdeologies.contains("democratic"))
+			{
+				decision.setVisible(std::regex_replace(decision.getVisible(),
+					 std::regex("[ \\t]*has_government = democratic\\s*?\\n"),
+					 ""));
+				decisionsCategory.replaceDecision(decision);
+			}
+			else if ((decision.getName() == "MTG_expose_FROM_treaty_violation") && !majorIdeologies.contains("democratic"))
+			{
+				decision.setCompleteEffect(std::regex_replace(decision.getCompleteEffect(),
+					 std::regex("[ \\t]*has_government = democratic\\s*?\\n"),
+					 ""));
 				decisionsCategory.replaceDecision(decision);
 			}
 			else if (decision.getName() == "MTG_abandon_treaty_fascist")

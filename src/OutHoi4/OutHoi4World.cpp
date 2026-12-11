@@ -1,6 +1,7 @@
 #include "src/OutHoi4/OutHoi4World.h"
 #include "external/common_items/Log.h"
 #include "external/common_items/OSCompatibilityLayer.h"
+#include "src/HOI4World/MissingIdeologyModifiers.h"
 #include "src/OutHoi4/Collections/OutCollections.h"
 #include "src/OutHoi4/Countries/OutUnionCountry.h"
 #include "src/OutHoi4/CountryCategories/OutCountryCategories.h"
@@ -535,6 +536,15 @@ void HoI4::outputLeaderTraits(const std::map<std::string, std::vector<std::strin
 		throw std::runtime_error("Could not create " + file.string());
 	}
 
+	std::set<std::string> missingIdeologies;
+	for (const auto& ideology: ideologicalLeaderTraits | std::views::keys)
+	{
+		if (!majorIdeologies.contains(ideology))
+		{
+			missingIdeologies.insert(ideology);
+		}
+	}
+
 	traitsFile << "leader_traits = {\n";
 	for (const auto& majorIdeology: majorIdeologies)
 	{
@@ -544,7 +554,7 @@ void HoI4::outputLeaderTraits(const std::map<std::string, std::vector<std::strin
 			for (const auto& trait: ideologyTraits->second)
 			{
 				traitsFile << "\t";
-				traitsFile << trait;
+				traitsFile << removeIdeologyModifiers(trait, missingIdeologies);
 			}
 		}
 	}
