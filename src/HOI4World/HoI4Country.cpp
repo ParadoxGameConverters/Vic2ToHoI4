@@ -1658,6 +1658,7 @@ void HoI4::Country::transferPuppets(const std::set<std::shared_ptr<Country>>& tr
 	{
 		puppets.erase(puppet->getTag());
 		dominion->addPuppet(puppet, theRegions);
+		puppet->setPuppetMaster(dominion);
 	}
 }
 
@@ -1851,13 +1852,15 @@ const bool HoI4::Country::isEligibleEnemy(std::string target) const
 		allAllies.insert(faction->getLeader()->getAllies().begin(), faction->getLeader()->getAllies().end());
 		allAllies.insert(faction->getLeader()->getTag());
 	}
-	std::string puppetMasterTag;
-	if (puppetMaster)
+	// the overlord, and the overlords above it
+	std::set<std::string> overlords;
+	for (auto overlord = puppetMaster; overlord && !overlords.contains(overlord->getTag());
+		 overlord = overlord->getPuppetMaster())
 	{
-		puppetMasterTag = puppetMaster->getTag();
+		overlords.insert(overlord->getTag());
 	}
 
-	return !allAllies.contains(target) && !puppets.contains(target) && target != puppetMasterTag;
+	return !allAllies.contains(target) && !puppets.contains(target) && !overlords.contains(target);
 }
 
 std::optional<std::string> HoI4::Country::getDominionTag(const std::string& region)
