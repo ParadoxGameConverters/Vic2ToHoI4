@@ -12,16 +12,21 @@ HoI4::Event::Event(const std::string& _type, std::istream& theStream): type(_typ
 		id = idString.getString();
 	});
 	registerKeyword("title", [this](std::istream& theStream) {
-		const commonItems::stringOfItem titleItem(theStream);
-		const std::string titleString = titleItem.getString();
-		if (titleString.find('{') != std::string::npos)
+		// a title is either a lone key, or a block with a key and the trigger it is shown for
+		std::string conditionalTitle = "= {\n";
+		commonItems::parser titleParser;
+		titleParser.registerRegex(commonItems::catchallRegex,
+			 [&conditionalTitle](const std::string& itemName, std::istream& theStream) {
+				 conditionalTitle += "\t\t" + itemName + " " + commonItems::stringOfItem(theStream).getString() + "\n";
+			 });
+		titleParser.parseStream(theStream);
+
+		if (titleParser.foundScalar())
 		{
-			conditionalTitles.push_back(titleString);
+			title = *titleParser.getScalar();
 			return;
 		}
-
-		std::stringstream titleStream(titleString);
-		title = commonItems::getString(titleStream);
+		conditionalTitles.push_back(conditionalTitle + "\t}");
 	});
 	registerKeyword("desc", [this](std::istream& theStream) {
 		const commonItems::stringOfItem descriptionString(theStream);
