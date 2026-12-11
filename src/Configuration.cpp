@@ -11,6 +11,93 @@
 
 
 
+namespace
+{
+
+void checkHoI4Path(const std::filesystem::path& HoI4Path)
+{
+	if (HoI4Path.empty() || !commonItems::DoesFolderExist(HoI4Path))
+	{
+		throw std::runtime_error("No HoI4 path was specified in configuration.txt, or the path was invalid");
+	}
+	if (!commonItems::DoesFileExist(HoI4Path / "hoi4.exe") && !commonItems::DoesFileExist(HoI4Path / "hoi4"))
+	{
+		throw std::runtime_error("The HoI4 path specified in configuration.txt does not contain HoI4");
+	}
+}
+
+
+void checkVic2Path(const std::filesystem::path& Vic2Path)
+{
+	if (Vic2Path.empty() || !commonItems::DoesFolderExist(Vic2Path))
+	{
+		throw std::runtime_error("No Victoria 2 path was specified in configuration.txt, or the path was invalid");
+	}
+	if (!commonItems::DoesFileExist(Vic2Path / "v2game.exe") && !commonItems::DoesFileExist(Vic2Path / "v2game") &&
+		 !commonItems::DoesFolderExist(Vic2Path / "Victoria 2 - Heart Of Darkness.app") &&
+		 !commonItems::DoesFolderExist(Vic2Path / "../../MacOS"))
+	{
+		throw std::runtime_error("The Victoria 2 path specified in configuration.txt does not contain Victoria 2");
+	}
+}
+
+
+ideologyOptions getIdeologiesOption(const std::string& ideologiesOptionString)
+{
+	if (ideologiesOptionString == "keep_default")
+	{
+		Log(LogLevel::Info) << "\tKeeping default ideologies";
+		return ideologyOptions::keep_default;
+	}
+	if (ideologiesOptionString == "keep_all")
+	{
+		Log(LogLevel::Info) << "\tKeeping all ideologies";
+		return ideologyOptions::keep_all;
+	}
+	if (ideologiesOptionString == "specify")
+	{
+		Log(LogLevel::Info) << "\tKeeping specified ideologies";
+		return ideologyOptions::specified;
+	}
+
+	// (ideologiesOptionString == "keep_major")
+	Log(LogLevel::Info) << "\tKeeping major ideologies";
+	return ideologyOptions::keep_major;
+}
+
+
+removeCoresOptions getRemoveCoresOption(const std::string& removeCoresValue)
+{
+	if (removeCoresValue == "remove_none")
+	{
+		Log(LogLevel::Info) << "\tDisabling remove cores";
+		return removeCoresOptions::remove_none;
+	}
+	if (removeCoresValue == "remove_too_little_culture")
+	{
+		Log(LogLevel::Info) << "\tRemoving cores with too little accepted culture";
+		return removeCoresOptions::remove_too_little_culture;
+	}
+	if (removeCoresValue == "remove_same_culture_as_owner")
+	{
+		Log(LogLevel::Info) << "\tRemoving cores with the same culture as the owner";
+		return removeCoresOptions::remove_same_culture_as_owner;
+	}
+	if (removeCoresValue == "remove_accepted_culture_by_owner")
+	{
+		Log(LogLevel::Info) << "\tRemoving cores where the owner accepts the culture";
+		return removeCoresOptions::remove_accepted_culture_by_owner;
+	}
+
+	// (removeCoresValue == "extreme_removal")
+	Log(LogLevel::Info) << "\tRemoving cores wherever appropriate";
+	return removeCoresOptions::extreme_removal;
+}
+
+
+} // namespace
+
+
 Configuration::Factory::Factory()
 {
 	registerKeyword("SaveGame", [this](std::istream& theStream) {
@@ -23,32 +110,12 @@ Configuration::Factory::Factory()
 	});
 	registerKeyword("HoI4directory", [this](std::istream& theStream) {
 		configuration->HoI4Path = commonItems::getString(theStream);
-		if (configuration->HoI4Path.empty() || !commonItems::DoesFolderExist(configuration->HoI4Path))
-		{
-			throw std::runtime_error("No HoI4 path was specified in configuration.txt, or the path was invalid");
-		}
-		if (!commonItems::DoesFileExist(configuration->HoI4Path / "hoi4.exe") &&
-			 !commonItems::DoesFileExist(configuration->HoI4Path / "hoi4"))
-		{
-			throw std::runtime_error("The HoI4 path specified in configuration.txt does not contain HoI4");
-		}
-
+		checkHoI4Path(configuration->HoI4Path);
 		Log(LogLevel::Info) << "\tHoI4 path install path is " << configuration->HoI4Path.string();
 	});
 	registerKeyword("Vic2directory", [this](std::istream& theStream) {
 		configuration->Vic2Path = commonItems::getString(theStream);
-		if (configuration->Vic2Path.empty() || !commonItems::DoesFolderExist(configuration->Vic2Path))
-		{
-			throw std::runtime_error("No Victoria 2 path was specified in configuration.txt, or the path was invalid");
-		}
-		if (!commonItems::DoesFileExist(configuration->Vic2Path / "v2game.exe") &&
-			 !commonItems::DoesFileExist(configuration->Vic2Path / "v2game") &&
-			 !commonItems::DoesFolderExist(configuration->Vic2Path / "Victoria 2 - Heart Of Darkness.app") &&
-			 !commonItems::DoesFolderExist(configuration->Vic2Path / "../../MacOS"))
-		{
-			throw std::runtime_error("The Victoria 2 path specified in configuration.txt does not contain Victoria 2");
-		}
-
+		checkVic2Path(configuration->Vic2Path);
 		Log(LogLevel::Info) << "\tVictoria 2 install path is " << configuration->Vic2Path.string();
 	});
 	registerKeyword("targetGameModPath", [this](std::istream& theStream) {
@@ -80,27 +147,7 @@ Configuration::Factory::Factory()
 		Log(LogLevel::Info) << "\tFactory factor: " << configuration->factoryFactor;
 	});
 	registerKeyword("ideologies", [this](std::istream& theStream) {
-		const commonItems::singleString ideologiesOptionString(theStream);
-		if (ideologiesOptionString.getString() == "keep_default")
-		{
-			configuration->ideologiesOptions = ideologyOptions::keep_default;
-			Log(LogLevel::Info) << "\tKeeping default ideologies";
-		}
-		else if (ideologiesOptionString.getString() == "keep_all")
-		{
-			configuration->ideologiesOptions = ideologyOptions::keep_all;
-			Log(LogLevel::Info) << "\tKeeping all ideologies";
-		}
-		else if (ideologiesOptionString.getString() == "specify")
-		{
-			configuration->ideologiesOptions = ideologyOptions::specified;
-			Log(LogLevel::Info) << "\tKeeping specified ideologies";
-		}
-		else // (ideologiesOptionString.getString() == "keep_major")
-		{
-			configuration->ideologiesOptions = ideologyOptions::keep_major;
-			Log(LogLevel::Info) << "\tKeeping major ideologies";
-		}
+		configuration->ideologiesOptions = getIdeologiesOption(commonItems::singleString(theStream).getString());
 	});
 	registerKeyword("ideologies_choice", [this](std::istream& theStream) {
 		const commonItems::stringList choiceStrings(theStream);
@@ -124,32 +171,7 @@ Configuration::Factory::Factory()
 		}
 	});
 	registerKeyword("remove_cores", [this](std::istream& theStream) {
-		const commonItems::singleString removeCoresValue(theStream);
-		if (removeCoresValue.getString() == "remove_none")
-		{
-			configuration->removeCores = removeCoresOptions::remove_none;
-			Log(LogLevel::Info) << "\tDisabling remove cores";
-		}
-		else if (removeCoresValue.getString() == "remove_too_little_culture")
-		{
-			configuration->removeCores = removeCoresOptions::remove_too_little_culture;
-			Log(LogLevel::Info) << "\tRemoving cores with too little accepted culture";
-		}
-		else if (removeCoresValue.getString() == "remove_same_culture_as_owner")
-		{
-			configuration->removeCores = removeCoresOptions::remove_same_culture_as_owner;
-			Log(LogLevel::Info) << "\tRemoving cores with the same culture as the owner";
-		}
-		else if (removeCoresValue.getString() == "remove_accepted_culture_by_owner")
-		{
-			configuration->removeCores = removeCoresOptions::remove_accepted_culture_by_owner;
-			Log(LogLevel::Info) << "\tRemoving cores where the owner accepts the culture";
-		}
-		else // if (removeCoresValue.getString() == "extreme_removal")
-		{
-			configuration->removeCores = removeCoresOptions::extreme_removal;
-			Log(LogLevel::Info) << "\tRemoving cores wherever appropriate";
-		}
+		configuration->removeCores = getRemoveCoresOption(commonItems::singleString(theStream).getString());
 	});
 	registerKeyword("create_factions", [this](std::istream& theStream) {
 		const commonItems::singleString createFactionsValue(theStream);
