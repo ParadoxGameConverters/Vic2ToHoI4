@@ -1,6 +1,7 @@
 #include "src/HOI4World/Events/Event.h"
 #include "external/common_items/CommonRegexes.h"
 #include "external/common_items/ParserHelpers.h"
+#include <sstream>
 
 
 
@@ -11,8 +12,16 @@ HoI4::Event::Event(const std::string& _type, std::istream& theStream): type(_typ
 		id = idString.getString();
 	});
 	registerKeyword("title", [this](std::istream& theStream) {
-		const commonItems::singleString titleString(theStream);
-		title = titleString.getString();
+		const commonItems::stringOfItem titleItem(theStream);
+		const std::string titleString = titleItem.getString();
+		if (titleString.find('{') != std::string::npos)
+		{
+			conditionalTitles.push_back(titleString);
+			return;
+		}
+
+		std::stringstream titleStream(titleString);
+		title = commonItems::getString(titleStream);
 	});
 	registerKeyword("desc", [this](std::istream& theStream) {
 		const commonItems::stringOfItem descriptionString(theStream);
