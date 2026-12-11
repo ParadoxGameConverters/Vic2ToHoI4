@@ -5,6 +5,18 @@
 std::regex createIdeologyRegex(const std::set<std::string>& majorIdeologies);
 
 
+namespace
+{
+
+// decisions that are only available against subjects that support another ideology, and that ideology
+const std::map<std::string, std::string> requiredSubjectIdeologies{
+	 {"dictatorship_decision", "democratic"},
+	 {"national_convention", "communism"},
+};
+
+} // namespace
+
+
 void HoI4::ForeignInfluenceDecisions::updateDecisions(const std::set<std::string>& majorIdeologies)
 {
 	const auto ideologyRegex = createIdeologyRegex(majorIdeologies);
@@ -14,10 +26,16 @@ void HoI4::ForeignInfluenceDecisions::updateDecisions(const std::set<std::string
 		auto decisions = category.getDecisions();
 		decisions.erase(std::remove_if(decisions.begin(),
 								  decisions.end(),
-								  [&ideologyMatch, &ideologyRegex](auto& decision) {
+								  [&ideologyMatch, &ideologyRegex, &majorIdeologies](auto& decision) {
 									  if (decision.getName() == "instantiate_collaboration")
 									  {
 										  return false;
+									  }
+									  if (const auto requiredIdeology = requiredSubjectIdeologies.find(decision.getName());
+											requiredIdeology != requiredSubjectIdeologies.end() &&
+											!majorIdeologies.contains(requiredIdeology->second))
+									  {
+										  return true;
 									  }
 									  auto visible = decision.getVisible();
 									  return !std::regex_search(visible, ideologyMatch, ideologyRegex);

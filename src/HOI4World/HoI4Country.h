@@ -151,6 +151,7 @@ class Country
 	void giveNationalFocus(std::unique_ptr<HoI4FocusTree>& NF) { nationalFocus = std::move(NF); }
 	void setGreatPower() { greatPower = true; }
 	void setPuppetMaster(const std::shared_ptr<Country> master) { puppetMaster = master; }
+	void setColor(const commonItems::Color& newColor) { color = newColor; }
 	void addPuppet(const std::shared_ptr<Country> puppet, const Regions& theRegions);
 
 	void makeNavalTreatyAdherent() { navalTreatyAdherent = true; }

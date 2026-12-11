@@ -1,6 +1,7 @@
 #include "src/OutHoi4/OutHoi4World.h"
 #include "external/common_items/Log.h"
 #include "external/common_items/OSCompatibilityLayer.h"
+#include "src/HOI4World/MissingIdeologyModifiers.h"
 #include "src/OutHoi4/Collections/OutCollections.h"
 #include "src/OutHoi4/Countries/OutUnionCountry.h"
 #include "src/OutHoi4/CountryCategories/OutCountryCategories.h"
@@ -26,10 +27,12 @@
 #include "src/OutHoi4/OccupationLaws/OutOccupationLaws.h"
 #include "src/OutHoi4/Operations/OutOperations.h"
 #include "src/OutHoi4/OperativeNames/OutOperativeNames.h"
+#include "src/OutHoi4/OutEquipmentIcons.h"
 #include "src/OutHoi4/OutFocusTree.h"
 #include "src/OutHoi4/OutHoi4Country.h"
 #include "src/OutHoi4/OutLocalisation.h"
 #include "src/OutHoi4/OutOnActions.h"
+#include "src/OutHoi4/OutTechnologySharingGroups.h"
 #include "src/OutHoi4/PeaceConference/OutAiPeace.h"
 #include "src/OutHoi4/PeaceConference/OutCostModifiers.h"
 #include "src/OutHoi4/Scorers/OutScorers.h"
@@ -45,6 +48,7 @@
 #include <iterator>
 #include <optional>
 #include <ranges>
+#include <set>
 
 
 
@@ -254,6 +258,18 @@ void HoI4::OutputWorld(const World& world,
 	outputScorers(world.getScorers(), theConfiguration);
 	outCountryCategories(world.getCountryCategories(), outputName);
 	outputSounds(outputName, world.getSoundEffects());
+
+	std::set<std::string> tags;
+	for (const auto& [tag, country]: world.getCountries())
+	{
+		if (country->getCapitalState())
+		{
+			tags.insert(tag);
+		}
+	}
+	outputEquipmentIcons(theConfiguration.getHoI4Path(), tags, outputName);
+	outputTechnologySharingGroups(world.getCountries(), outputName);
+
 	outMonarchInterface(outputName, world.getCountries());
 	copyAdjustedFocusFiles(outputName, world.getAdjustedFocusBranches());
 	OutputCostModifiers(outputName, world.getMajorIdeologies(), world.GetIdeologicalCostModifiers());
@@ -436,7 +452,7 @@ void HoI4::outputCountries(const std::map<std::string, std::shared_ptr<Country>>
 		if (country->getCapitalState())
 		{
 			const auto& specificMilitaryMappings = theMilitaryMappings.getMilitaryMappings(theConfiguration.getVic2Mods());
-			outputCountry(specificMilitaryMappings.getDivisionTemplates(), *country, theConfiguration);
+			outputCountry(specificMilitaryMappings.getDivisionTemplates(), *country, countries, theConfiguration);
 		}
 	}
 
@@ -534,6 +550,15 @@ void HoI4::outputLeaderTraits(const std::map<std::string, std::vector<std::strin
 		throw std::runtime_error("Could not create " + file.string());
 	}
 
+	std::set<std::string> missingIdeologies;
+	for (const auto& ideology: ideologicalLeaderTraits | std::views::keys)
+	{
+		if (!majorIdeologies.contains(ideology))
+		{
+			missingIdeologies.insert(ideology);
+		}
+	}
+
 	traitsFile << "leader_traits = {\n";
 	for (const auto& majorIdeology: majorIdeologies)
 	{
@@ -543,13 +568,185 @@ void HoI4::outputLeaderTraits(const std::map<std::string, std::vector<std::strin
 			for (const auto& trait: ideologyTraits->second)
 			{
 				traitsFile << "\t";
-				traitsFile << trait;
+				traitsFile << removeIdeologyModifiers(trait, missingIdeologies);
 			}
 		}
 	}
 	traitsFile << "}";
 	traitsFile.close();
 }
+
+
+namespace
+{
+
+// the bookmark window only has room for seven majors next to the other countries entry
+constexpr size_t maxBookmarkMajors = 7;
+
+
+void outputBookmarkHeader(const date& startDate,
+	 const std::string& uppercaseBookmarkName,
+	 const std::optional<std::string>& humanCountry,
+	 bool defaultBookmark,
+	 std::ostream& bookmarkFile)
+{
+	bookmarkFile << "bookmarks = {\n";
+	bookmarkFile << "\tbookmark = {\n";
+	bookmarkFile << "\t\tname = " + uppercaseBookmarkName + "_NAME\n";
+	bookmarkFile << "\t\tdesc = " + uppercaseBookmarkName + "_DESC\n";
+	bookmarkFile << "\t\tdate = " + startDate.toString() + ".12\n";
+
+	bookmarkFile << ((startDate.toString() == "1936.1.1") ? "\t\tpicture = GFX_select_date_1936\n"
+																			: "\t\tpicture = GFX_select_date_1939\n");
+
+
+	if (humanCountry)
+	{
+		bookmarkFile << "\t\tdefault_country = \"" << *humanCountry << "\"\n";
+	}
+	else
+	{
+		bookmarkFile << "\t\tdefault_country = \"---\"\n";
+	}
+	if (defaultBookmark)
+	{
+		bookmarkFile << "\t\tdefault = yes\n";
+	}
+}
+
+
+void outputBookmarkMajors(const std::vector<std::shared_ptr<HoI4::Country>>& greatPowers, std::ostream& bookmarkFile)
+{
+	for (const auto& greatPower: greatPowers | std::views::take(maxBookmarkMajors))
+	{
+		// Vic2 Great powers become majors in bookmark
+		bookmarkFile << "\t\t" + greatPower->getTag() + "= {\n";
+		bookmarkFile << "\t\t\thistory = \"" + greatPower->getGovernmentIdeology() + "_GP_CONV_DESC\"\n";
+		bookmarkFile << "\t\t\tideology = " + greatPower->getGovernmentIdeology() + "\n";
+		bookmarkFile << "\t\t\tideas = { great_power ";
+		for (const auto& idea: greatPower->getIdeas())
+		{
+			bookmarkFile << idea << " ";
+		}
+		bookmarkFile << "}\n";
+		bookmarkFile << "\t\t}\n";
+	}
+}
+
+
+// great powers that did not fit among the majors go with the minors
+std::set<std::string> getMinorGreatPowers(const std::vector<std::shared_ptr<HoI4::Country>>& greatPowers)
+{
+	std::set<std::string> minorGreatPowers;
+	for (const auto& greatPower: greatPowers | std::views::drop(maxBookmarkMajors))
+	{
+		minorGreatPowers.insert(greatPower->getTag());
+	}
+
+	return minorGreatPowers;
+}
+
+
+std::vector<std::string> getBookmarkMinors(const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries,
+	 const std::set<std::string>& minorGreatPowers)
+{
+	// sort non-GP tags by strength
+	std::vector<std::string> tags;
+	for (const auto& [tag, country]: countries)
+	{
+		if (!country->isGreatPower())
+		{
+			tags.push_back(tag);
+		}
+	}
+	std::ranges::sort(tags, [countries](const std::string& a, const std::string& b) {
+		return countries.at(a)->getStrengthOverTime(1.0) > countries.at(b)->getStrengthOverTime(3.0);
+	});
+
+	// then remove all but the strongest 22
+	const size_t maxOtherMinors = 23 - std::min<size_t>(23, minorGreatPowers.size());
+	if (tags.size() > maxOtherMinors)
+	{
+		auto trimHere = tags.begin();
+		std::advance(trimHere, maxOtherMinors);
+		tags.erase(trimHere, tags.end());
+	}
+	tags.insert(tags.end(), minorGreatPowers.begin(), minorGreatPowers.end());
+
+	// then alphabetize them
+	std::ranges::sort(tags);
+
+	return tags;
+}
+
+
+void outputBookmarkMinor(const HoI4::Country& country, bool greatPower, std::ostream& bookmarkFile)
+{
+	// add minor countries to the bookmark, only those with custom focus trees are visible due to Hoi4
+	// limitations Bookmark window has room for 22 minor countries, going over this seems to not cause any
+	// issues however
+	bookmarkFile << "\t\t" + country.getTag() + " = {\n";
+	bookmarkFile << "\t\t\tminor = yes\n";
+	const std::string description = greatPower ? "_GP_CONV_DESC" : "_SP_CONV_DESC";
+	bookmarkFile << "\t\t\thistory = \"" + country.getGovernmentIdeology() + description + "\"\n";
+	bookmarkFile << "\t\t\tideology = " + country.getGovernmentIdeology() + "\n";
+	bookmarkFile << "\t\t\tideas = { ";
+	if (greatPower)
+	{
+		bookmarkFile << "great_power ";
+	}
+	for (const auto& idea: country.getIdeas())
+	{
+		bookmarkFile << idea << " ";
+	}
+	bookmarkFile << "}\n";
+	bookmarkFile << "\t\t}\n";
+}
+
+
+void outputBookmark(const date& startDate,
+	 const std::string& bookmarkName,
+	 bool defaultBookmark,
+	 const std::vector<std::shared_ptr<HoI4::Country>>& greatPowers,
+	 const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries,
+	 const std::optional<std::string>& humanCountry,
+	 const std::filesystem::path& outputName)
+{
+	std::string uppercaseBookmarkName = bookmarkName;
+	std::ranges::transform(uppercaseBookmarkName, uppercaseBookmarkName.begin(), ::toupper);
+
+	std::filesystem::path bookmarkFilename = "output" / outputName / "common/bookmarks/the_";
+	bookmarkFilename += bookmarkName;
+	bookmarkFilename += ".txt";
+	std::ofstream bookmarkFile(bookmarkFilename);
+	if (!bookmarkFile.is_open())
+	{
+		throw std::runtime_error("Could not create " + bookmarkFilename.string());
+	}
+
+	outputBookmarkHeader(startDate, uppercaseBookmarkName, humanCountry, defaultBookmark, bookmarkFile);
+	outputBookmarkMajors(greatPowers, bookmarkFile);
+
+	bookmarkFile << "\t\t\"---\"= {\n";
+	bookmarkFile << "\t\t\thistory = \"OTHER_" + uppercaseBookmarkName + "_DESC\"\n";
+	bookmarkFile << "\t\t}\n";
+
+	const auto minorGreatPowers = getMinorGreatPowers(greatPowers);
+	for (const auto& tag: getBookmarkMinors(countries, minorGreatPowers))
+	{
+		outputBookmarkMinor(*countries.at(tag), minorGreatPowers.contains(tag), bookmarkFile);
+	}
+
+	bookmarkFile << "\t\teffect = {\n";
+	bookmarkFile << "\t\t\trandomize_weather = 22345 # <-Obligatory in every bookmark !\n";
+	bookmarkFile << "\t\t\t#123 = { rain_light = yes }\n";
+	bookmarkFile << "\t\t}\n";
+	bookmarkFile << "\t}\n";
+	bookmarkFile << "}\n";
+	bookmarkFile.close();
+}
+
+} // namespace
 
 
 void HoI4::outputBookmarks(const std::vector<std::shared_ptr<Country>>& greatPowers,
@@ -560,121 +757,13 @@ void HoI4::outputBookmarks(const std::vector<std::shared_ptr<Country>>& greatPow
 {
 	Log(LogLevel::Info) << "\t\tWriting bookmarks";
 
-	const auto outputBookmark = [&](date startDate, const std::string& bookmarkName, bool defaultBookmark) {
-		std::string uppercaseBookmarkName = bookmarkName;
-		std::ranges::transform(uppercaseBookmarkName, uppercaseBookmarkName.begin(), ::toupper);
-
-		std::filesystem::path bookmarkFilename = "output" / outputName / "common/bookmarks/the_";
-		bookmarkFilename += bookmarkName;
-		bookmarkFilename += ".txt";
-		std::ofstream bookmarkFile(bookmarkFilename);
-		if (!bookmarkFile.is_open())
-		{
-			throw std::runtime_error("Could not create " + bookmarkFilename.string());
-		}
-
-		bookmarkFile << "bookmarks = {\n";
-		bookmarkFile << "\tbookmark = {\n";
-		bookmarkFile << "\t\tname = " + uppercaseBookmarkName + "_NAME\n";
-		bookmarkFile << "\t\tdesc = " + uppercaseBookmarkName + "_DESC\n";
-		bookmarkFile << "\t\tdate = " + startDate.toString() + ".12\n";
-
-		bookmarkFile << ((startDate.toString() == "1936.1.1") ? "\t\tpicture = GFX_select_date_1936\n"
-																				: "\t\tpicture = GFX_select_date_1939\n");
-
-
-		if (humanCountry)
-		{
-			bookmarkFile << "\t\tdefault_country = \"" << *humanCountry << "\"\n";
-		}
-		else
-		{
-			bookmarkFile << "\t\tdefault_country = \"---\"\n";
-		}
-		if (defaultBookmark)
-		{
-			bookmarkFile << "\t\tdefault = yes\n";
-		}
-
-		for (const auto& greatPower: greatPowers)
-		{
-			// Vic2 Great powers become majors in bookmark
-			bookmarkFile << "\t\t" + greatPower->getTag() + "= {\n";
-			bookmarkFile << "\t\t\thistory = \"" + greatPower->getGovernmentIdeology() + "_GP_CONV_DESC\"\n";
-			bookmarkFile << "\t\t\tideology = " + greatPower->getGovernmentIdeology() + "\n";
-			bookmarkFile << "\t\t\tideas = { great_power ";
-			for (const auto& idea: greatPower->getIdeas())
-			{
-				bookmarkFile << idea << " ";
-			}
-			bookmarkFile << "}\n";
-			bookmarkFile << "\t\t}\n";
-		}
-
-		bookmarkFile << "\t\t\"---\"= {\n";
-		bookmarkFile << "\t\t\thistory = \"OTHER_" + uppercaseBookmarkName + "_DESC\"\n";
-		bookmarkFile << "\t\t}\n";
-
-		// sort non-GP tags by strength
-		std::vector<std::string> tags;
-		for (const auto& [tag, country]: countries)
-		{
-			if (!country->isGreatPower())
-			{
-				tags.push_back(tag);
-			}
-		}
-		std::ranges::sort(tags, [countries](const std::string& a, const std::string& b) {
-			return countries.at(a)->getStrengthOverTime(1.0) > countries.at(b)->getStrengthOverTime(3.0);
-		});
-
-		// then remove all but the strongest 22
-		if (tags.size() > 23)
-		{
-			auto trimHere = tags.begin();
-			std::advance(trimHere, 23);
-			tags.erase(trimHere, tags.end());
-		}
-
-		// then alphabetize them
-		std::ranges::sort(tags);
-
-		for (const auto& tag: tags)
-		{
-			const auto& country = countries.at(tag);
-
-			// add minor countries to the bookmark, only those with custom focus trees are visible due to Hoi4
-			// limitations Bookmark window has room for 22 minor countries, going over this seems to not cause any
-			// issues however
-			bookmarkFile << "\t\t" + country->getTag() + " = {\n";
-			bookmarkFile << "\t\t\tminor = yes\n";
-			bookmarkFile << "\t\t\thistory = \"" + country->getGovernmentIdeology() + "_SP_CONV_DESC\"\n";
-			bookmarkFile << "\t\t\tideology = " + country->getGovernmentIdeology() + "\n";
-			bookmarkFile << "\t\t\tideas = { ";
-			for (const auto& idea: country->getIdeas())
-			{
-				bookmarkFile << idea << " ";
-			}
-			bookmarkFile << "}\n";
-			bookmarkFile << "\t\t}\n";
-		}
-
-		bookmarkFile << "\t\teffect = {\n";
-		bookmarkFile << "\t\t\trandomize_weather = 22345 # <-Obligatory in every bookmark !\n";
-		bookmarkFile << "\t\t\t#123 = { rain_light = yes }\n";
-		bookmarkFile << "\t\t}\n";
-		bookmarkFile << "\t}\n";
-		bookmarkFile << "}\n";
-		bookmarkFile.close();
-	};
-
-	outputBookmark(vic2Date, "grand_campaign", true);
+	outputBookmark(vic2Date, "grand_campaign", true, greatPowers, countries, humanCountry, outputName);
 
 	// Vic2 end dates within diffInDays of 1936.1.1 are considered too close to create another bookmark
 	constexpr unsigned int diffInDays = 1;
 	if (static_cast<unsigned long>(std::abs(365 * vic2Date.diffInYears(date("1936.1.1")))) > diffInDays)
 	{
-		outputBookmark(date("1936.1.1"), "gathering_storm", false);
+		outputBookmark(date("1936.1.1"), "gathering_storm", false, greatPowers, countries, humanCountry, outputName);
 	}
 }
 

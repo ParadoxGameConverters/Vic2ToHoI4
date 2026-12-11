@@ -183,7 +183,9 @@ class World: commonItems::parser
 	void addStatesToCountries(const Mappers::ProvinceMapper& provinceMapper);
 	void CalculateStateAvrgPopPerProv();
 	void addDominions(Mappers::CountryMapper::Factory& countryMapperFactory);
+	void adjustCountryColors();
 	void transferPuppetsToDominions();
+	void addTechnologySharingGroupLocalisations();
 	void addUnrecognizedNations(Mappers::CountryMapper::Factory& countryMapperFactory,
 		 const Mappers::ProvinceMapper& provinceMapper,
 		 const Vic2::World& sourceWorld);
@@ -257,6 +259,10 @@ class World: commonItems::parser
 		 Names& names);
 
 	bool dominionIsReleasable(const Country& dominion);
+	void addDominionCoreStates(const std::shared_ptr<Country>& country);
+	void giveCoreStatesToDominion(const std::string& dominionTag,
+		 const std::shared_ptr<Country>& dominion,
+		 const std::shared_ptr<Country>& overlord);
 
 	void recordUnbuiltCanals(const Vic2::World& sourceWorld);
 

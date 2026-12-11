@@ -6,7 +6,18 @@
 #include "src/Configuration.h"
 #include "src/HOI4World/Names/CultureGroupNames.h"
 #include "src/HOI4World/Names/CultureNames.h"
+#include <algorithm>
+#include <iterator>
 #include <ranges>
+
+
+
+namespace
+{
+
+constexpr size_t minimumSurnames = 5;
+
+} // namespace
 
 
 
@@ -26,6 +37,7 @@ std::unique_ptr<HoI4::Names> HoI4::Names::Factory::getNames(const Configuration&
 	processVic2CulturesFile(theConfiguration.getVic2Path() / "common/cultures.txt");
 
 	processNamesFile();
+	supplementSurnames(surnames, cultureGroups, minimumSurnames);
 	if (theConfiguration.getDebug())
 	{
 		checkForNames();
@@ -49,7 +61,7 @@ std::unique_ptr<HoI4::Names> HoI4::Names::Factory::getNames(const Configuration&
 void HoI4::Names::Factory::processVic2CulturesFile(const std::filesystem::path& filename)
 {
 	clearRegisteredKeywords();
-	registerRegex(commonItems::catchallRegex, [this](const std::string& unused, std::istream& theStream) {
+	registerRegex(commonItems::catchallRegex, [this](const std::string& cultureGroup, std::istream& theStream) {
 		CultureGroupNames theGroup(theStream);
 		for (auto& newMaleNameMapping: theGroup.takeMaleNames())
 		{
@@ -57,6 +69,10 @@ void HoI4::Names::Factory::processVic2CulturesFile(const std::filesystem::path& 
 		}
 		for (auto& newSurnameMapping: theGroup.takeSurnames())
 		{
+			if (groupedCultures.insert(newSurnameMapping.first).second)
+			{
+				cultureGroups[cultureGroup].push_back(newSurnameMapping.first);
+			}
 			addNamesToMap(surnames, newSurnameMapping.first, std::move(newSurnameMapping.second));
 		}
 	});
@@ -88,6 +104,42 @@ void HoI4::Names::Factory::processNamesFile()
 }
 
 
+void HoI4::Names::Factory::supplementSurnames(std::map<std::string, std::vector<std::string>>& surnames,
+	 const std::map<std::string, std::vector<std::string>>& cultureGroups,
+	 size_t minimumSurnames)
+{
+	// the surnames each culture started with, so the result doesn't depend on the order cultures are handled in
+	const auto originalSurnames = surnames;
+
+	for (const auto& cultures: cultureGroups | std::views::values)
+	{
+		for (const auto& culture: cultures)
+		{
+			auto& cultureSurnames = surnames[culture];
+			if (cultureSurnames.size() >= minimumSurnames)
+			{
+				continue;
+			}
+
+			for (const auto& otherCulture: cultures)
+			{
+				const auto otherSurnames = originalSurnames.find(otherCulture);
+				if ((otherCulture == culture) || (otherSurnames == originalSurnames.end()))
+				{
+					continue;
+				}
+
+				std::ranges::copy_if(otherSurnames->second,
+					 std::back_inserter(cultureSurnames),
+					 [&cultureSurnames](const std::string& surname) {
+						 return std::ranges::find(cultureSurnames, surname) == cultureSurnames.end();
+					 });
+			}
+		}
+	}
+}
+
+
 void HoI4::Names::Factory::addNamesToMap(std::map<std::string, std::vector<std::string>>& map,
 	 const std::string& culture,
 	 std::vector<std::string>&& newNames) const
@@ -111,59 +163,40 @@ void HoI4::Names::Factory::addNamesToMap(std::map<std::string, std::vector<std::
 }
 
 
+namespace
+{
+
+void warnIfTooFewNames(const std::map<std::string, std::vector<std::string>>& names,
+	 const std::string& culture,
+	 const size_t minimumNames,
+	 const std::string& warning)
+{
+	if (const auto cultureNames = names.find(culture);
+		 (cultureNames == names.end()) || (cultureNames->second.size() < minimumNames))
+	{
+		Log(LogLevel::Warning) << warning << culture;
+	}
+}
+
+} // namespace
+
+
 void HoI4::Names::Factory::checkForNames()
 {
-	for (const auto& [culture, maleNamesInCulture]: maleNames)
+	for (const auto& culture: maleNames | std::views::keys)
 	{
-		if (maleNamesInCulture.size() < 8)
-		{
-			Log(LogLevel::Warning) << "Too few male names for " << culture;
-		}
-		if (auto names = surnames.find(culture); (names == surnames.end()) || (names->second.size() < 3))
-		{
-			Log(LogLevel::Warning) << "Too few surnames for " << culture;
-		}
-		if (auto names = femaleNames.find(culture); (names == femaleNames.end()) || (names->second.size() < 2))
-		{
-			Log(LogLevel::Warning) << "Too few female names for " << culture;
-		}
+		warnIfTooFewNames(maleNames, culture, 8, "Too few male names for ");
+		warnIfTooFewNames(surnames, culture, 3, "Too few surnames for ");
+		warnIfTooFewNames(femaleNames, culture, 2, "Too few female names for ");
 		// female surnames being missing is a common and acceptable case
-		if (auto names = callsigns.find(culture); (names == callsigns.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No callsigns for " << culture;
-		}
-		if (auto names = carCompanyNames.find(culture); (names == carCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No car companies for " << culture;
-		}
-		if (auto names = weaponCompanyNames.find(culture); (names == weaponCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No weapon companies for " << culture;
-		}
-		if (auto names = aircraftCompanyNames.find(culture);
-			 (names == aircraftCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No aircraft companies for " << culture;
-		}
-		if (auto names = navalCompanyNames.find(culture); (names == navalCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No naval companies for " << culture;
-		}
-		if (auto names = industryCompanyNames.find(culture);
-			 (names == industryCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No industry companies for " << culture;
-		}
-		if (auto names = electronicCompanyNames.find(culture);
-			 (names == electronicCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No electronic companies for " << culture;
-		}
-		if (auto names = intelligenceAgencyNames.find(culture);
-			 (names == intelligenceAgencyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No intelligence agencies for " << culture;
-		}
+		warnIfTooFewNames(callsigns, culture, 1, "No callsigns for ");
+		warnIfTooFewNames(carCompanyNames, culture, 1, "No car companies for ");
+		warnIfTooFewNames(weaponCompanyNames, culture, 1, "No weapon companies for ");
+		warnIfTooFewNames(aircraftCompanyNames, culture, 1, "No aircraft companies for ");
+		warnIfTooFewNames(navalCompanyNames, culture, 1, "No naval companies for ");
+		warnIfTooFewNames(industryCompanyNames, culture, 1, "No industry companies for ");
+		warnIfTooFewNames(electronicCompanyNames, culture, 1, "No electronic companies for ");
+		warnIfTooFewNames(intelligenceAgencyNames, culture, 1, "No intelligence agencies for ");
 	}
 }
 

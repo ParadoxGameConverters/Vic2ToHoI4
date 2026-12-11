@@ -16,6 +16,7 @@
 #include "src/OutHoi4/Operative/OutOperative.h"
 #include "src/OutHoi4/OutFocusTree.h"
 #include "src/OutHoi4/OutTechnologies.h"
+#include <algorithm>
 #include <ranges>
 #include <string>
 
@@ -716,7 +717,9 @@ void HoI4::outputPortraits(std::ostream& portraitsFile, const HoI4::Country& the
 }
 
 
-void outputHistory(const HoI4::Country& theCountry, const Configuration& theConfiguration);
+void outputHistory(const HoI4::Country& theCountry,
+	 const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries,
+	 const Configuration& theConfiguration);
 void outputOOB(const std::vector<HoI4::DivisionTemplateType>& divisionTemplates,
 	 const HoI4::Country& theCountry,
 	 const Configuration& theConfiguration);
@@ -724,6 +727,7 @@ void outputCommonCountryFile(const HoI4::Country& theCountry, const Configuratio
 
 void HoI4::outputCountry(const std::vector<DivisionTemplateType>& divisionTemplates,
 	 const Country& theCountry,
+	 const std::map<std::string, std::shared_ptr<Country>>& countries,
 	 const Configuration& theConfiguration)
 {
 	if (theCountry.getCapitalState())
@@ -731,7 +735,7 @@ void HoI4::outputCountry(const std::vector<DivisionTemplateType>& divisionTempla
 		const auto& outputName = theConfiguration.getOutputName();
 		const auto& tag = theCountry.getTag();
 
-		outputHistory(theCountry, theConfiguration);
+		outputHistory(theCountry, countries, theConfiguration);
 		outputOOB(divisionTemplates, theCountry, theConfiguration);
 		outputCommonCountryFile(theCountry, theConfiguration);
 		outputAdvisorIdeas(tag, theConfiguration.getOutputName(), theCountry);
@@ -757,13 +761,15 @@ void outputPuppets(std::ostream& output,
 	 const std::string& tag,
 	 const std::string& governmentIdeology,
 	 const std::map<std::string, std::string>& puppets,
-	 const std::shared_ptr<HoI4::Country>& puppetMaster);
+	 const std::shared_ptr<HoI4::Country>& puppetMaster,
+	 const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries);
 void outputAlliances(std::ostream& output, const std::set<std::string>& allies);
 void outputPolitics(std::ostream& output,
 	 const std::string& governmentIdeology,
 	 const date& lastElection,
 	 const bool& areElectionsAllowed,
-	 const std::map<std::string, int>& ideologySupport);
+	 const std::map<std::string, int>& ideologySupport,
+	 const std::string& indent);
 void outputRelations(std::ostream& output,
 	 const std::string& tag,
 	 const std::map<std::string, HoI4::Relations>& relations);
@@ -788,7 +794,9 @@ void outputOperatives(std::ostream& output,
 void outputGlobalEventTargets(std::ostream& output, const std::set<std::string>& eventTargets);
 
 
-void outputHistory(const HoI4::Country& theCountry, const Configuration& theConfiguration)
+void outputHistory(const HoI4::Country& theCountry,
+	 const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries,
+	 const Configuration& theConfiguration)
 {
 	const auto& tag = theCountry.getTag();
 	const auto& governmentIdeology = theCountry.getGovernmentIdeology();
@@ -828,8 +836,10 @@ void outputHistory(const HoI4::Country& theCountry, const Configuration& theConf
 		 governmentIdeology,
 		 theCountry.getLastElection(),
 		 theCountry.areElectionsAllowed(),
-		 theCountry.getIdeologySupport());
-	outputPuppets(output, tag, governmentIdeology, theCountry.getPuppets(), theCountry.getPuppetMaster());
+		 theCountry.getIdeologySupport(),
+		 "");
+	output << "\n";
+	outputPuppets(output, tag, governmentIdeology, theCountry.getPuppets(), theCountry.getPuppetMaster(), countries);
 	outputAlliances(output, theCountry.getAllies());
 	outputRelations(output, tag, theCountry.getRelations());
 	outputFactions(output, tag, theCountry.getFaction());
@@ -963,30 +973,30 @@ void outputPolitics(std::ostream& output,
 	 const std::string& governmentIdeology,
 	 const date& lastElection,
 	 const bool& areElectionsAllowed,
-	 const std::map<std::string, int>& ideologySupport)
+	 const std::map<std::string, int>& ideologySupport,
+	 const std::string& indent)
 {
-	output << "set_politics = {\n";
-	output << "    ruling_party = " << governmentIdeology << "\n";
-	output << "    last_election = \"" << lastElection << "\"\n";
-	output << "    election_frequency = 48\n";
+	output << indent << "set_politics = {\n";
+	output << indent << "    ruling_party = " << governmentIdeology << "\n";
+	output << indent << "    last_election = \"" << lastElection << "\"\n";
+	output << indent << "    election_frequency = 48\n";
 	if (areElectionsAllowed)
 	{
-		output << "    elections_allowed = yes\n";
+		output << indent << "    elections_allowed = yes\n";
 	}
 	else
 	{
-		output << "    elections_allowed = no\n";
+		output << indent << "    elections_allowed = no\n";
 	}
-	output << "}\n";
+	output << indent << "}\n";
 	output << "\n";
 
-	output << "set_popularities = {\n";
+	output << indent << "set_popularities = {\n";
 	for (const auto& ideology: ideologySupport)
 	{
-		output << "\t" << ideology.first << " = " << ideology.second << "\n";
+		output << indent << "\t" << ideology.first << " = " << ideology.second << "\n";
 	}
-	output << "}\n";
-	output << "\n";
+	output << indent << "}\n";
 }
 
 
@@ -994,7 +1004,8 @@ void outputPuppets(std::ostream& output,
 	 const std::string& tag,
 	 const std::string& governmentIdeology,
 	 const std::map<std::string, std::string>& puppets,
-	 const std::shared_ptr<HoI4::Country>& puppetMaster)
+	 const std::shared_ptr<HoI4::Country>& puppetMaster,
+	 const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries)
 {
 	if (!puppets.empty())
 	{
@@ -1037,6 +1048,27 @@ void outputPuppets(std::ostream& output,
 		}
 		output << "    }\n";
 		output << "}\n";
+		output << "\n";
+
+		// Becoming a subject gives a country the government of its overlord. Where the overlord's history runs after
+		// the subject's, that replaces the government the subject's own history set, so it is set again here.
+		for (const auto& puppetTag: puppets | std::views::keys)
+		{
+			const auto puppet = countries.find(puppetTag);
+			if (puppet == countries.end() || !puppet->second->getCapitalState())
+			{
+				continue;
+			}
+
+			output << puppetTag << " = {\n";
+			outputPolitics(output,
+				 puppet->second->getGovernmentIdeology(),
+				 puppet->second->getLastElection(),
+				 puppet->second->areElectionsAllowed(),
+				 puppet->second->getIdeologySupport(),
+				 "    ");
+			output << "}\n";
+		}
 		output << "\n";
 
 		output << "if = {\n";
@@ -1186,15 +1218,31 @@ void outputIdeas(std::ostream& output,
 }
 
 
+// A percentage as a fraction with two decimals: 5 is 0.05 and 100 is 1.00
+std::string percentToFraction(int percent)
+{
+	const int clamped = std::clamp(percent, 0, 100);
+
+	std::string fraction = std::to_string(clamped / 100) + '.';
+	if (clamped % 100 < 10)
+	{
+		fraction += '0';
+	}
+	fraction += std::to_string(clamped % 100);
+
+	return fraction;
+}
+
+
 void outputStability(std::ostream& output, const int& stability)
 {
-	output << "set_stability = 0." << stability << "\n";
+	output << "set_stability = " << percentToFraction(stability) << "\n";
 }
 
 
 void outputWarSupport(std::ostream& output, const int& warSupport)
 {
-	output << "set_war_support = 0." << warSupport << "\n";
+	output << "set_war_support = " << percentToFraction(warSupport) << "\n";
 }
 
 

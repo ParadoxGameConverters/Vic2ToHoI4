@@ -2,9 +2,11 @@
 #include "external/common_items/CommonFunctions.h"
 #include "external/common_items/Log.h"
 #include "external/common_items/OSCompatibilityLayer.h"
+#include "src/HOI4World/CountryStability.h"
 #include "src/HOI4World/Diplomacy/HoI4War.h"
 #include "src/HOI4World/HoI4Localisation.h"
 #include "src/HOI4World/HoI4World.h"
+#include "src/HOI4World/LastElection.h"
 #include "src/HOI4World/MilitaryMappings/MilitaryMappings.h"
 #include "src/HOI4World/Names/Names.h"
 #include "src/Mappers/Country/CountryMapper.h"
@@ -42,7 +44,7 @@ HoI4::Country::Country(std::string tag,
 	 primaryCultureGroup(sourceCountry.getPrimaryCultureGroup().value_or("no_culture")),
 	 rulingParty(sourceCountry.getRulingParty()), parties(sourceCountry.getActiveParties()),
 	 oldGovernment(sourceCountry.getGovernment()), upperHouseComposition(sourceCountry.getUpperHouseComposition()),
-	 lastElection(sourceCountry.getLastElection())
+	 lastElection(convertLastElection(sourceCountry.getLastElection()))
 {
 	std::seed_seq seed{tag[0], tag[1], tag[2]};
 	generator.seed(seed);
@@ -101,6 +103,21 @@ HoI4::Country::Country(std::string tag,
 		{
 			warSupport = 15;
 		}
+
+		std::optional<double> rulingPartySupport;
+		if (const auto& vic2RulingParty = sourceCountry.getRulingParty(); vic2RulingParty)
+		{
+			const auto& upperHouse = sourceCountry.getUpperHouseComposition();
+			if (const auto support = upperHouse.find(vic2RulingParty->getIdeology()); support != upperHouse.end())
+			{
+				rulingPartySupport = support->second;
+			}
+			else if (!upperHouse.empty())
+			{
+				rulingPartySupport = 0.0;
+			}
+		}
+		stability = convertStability(rulingPartySupport, sourceCountry.getAverageMilitancy());
 	}
 
 	for (const auto& flag: sourceCountry.getFlags())
@@ -143,7 +160,7 @@ HoI4::Country::Country(const std::shared_ptr<Country> owner,
 	 primaryCulture(owner->primaryCulture), primaryCultureGroup(owner->primaryCultureGroup), civilized(owner->civilized),
 	 rulingParty(owner->rulingParty), parties(owner->parties), upperHouseComposition(owner->upperHouseComposition),
 	 lastElection(owner->lastElection), color(owner->color), graphicalCulture(owner->graphicalCulture),
-	 graphicalCulture2d(owner->graphicalCulture2d), warSupport(owner->warSupport),
+	 graphicalCulture2d(owner->graphicalCulture2d), stability(owner->stability), warSupport(owner->warSupport),
 	 oldTechnologiesAndInventions(owner->oldTechnologiesAndInventions), atWar(owner->atWar), shipNames(owner->shipNames),
 	 generatedDominion(true), region(region_), puppetMaster(owner), puppetMasterOldTag(owner->getOldTag()),
 	 governmentIdeology(owner->getGovernmentIdeology()), leaderIdeology(owner->getLeaderIdeology()), oldCapital(-1)
@@ -546,20 +563,26 @@ void HoI4::Country::convertLeaders(const Vic2::Country& sourceCountry,
 }
 
 
-void HoI4::Country::convertMonarchIdea(const Mappers::GraphicsMapper& graphicsMapper,
-	 Names& names,
-	 Localisation& hoi4Localisations,
-	 std::mt19937& femaleChanceGenerator)
+namespace
 {
-	if (!hasMonarchIdea())
-	{
-		return;
-	}
 
+struct MonarchName
+{
+	std::optional<std::string> firstName;
+	std::optional<std::string> surname;
+	bool female = false;
+};
+
+
+MonarchName getMonarchName(const std::string& primaryCulture,
+	 const std::optional<std::string>& lastDynasty,
+	 bool female,
+	 HoI4::Names& names,
+	 std::mt19937& generator)
+{
 	std::optional<std::string> firstName;
 	std::optional<std::string> surname = lastDynasty;
 
-	bool female = std::uniform_int_distribution{1, 20}(femaleChanceGenerator) == 20;
 	if (female)
 	{
 		firstName = names.getFemaleName(primaryCulture, generator);
@@ -606,32 +629,37 @@ void HoI4::Country::convertMonarchIdea(const Mappers::GraphicsMapper& graphicsMa
 		}
 	}
 
-	if (!firstName || !surname)
-	{
-		return;
-	}
+	return {firstName, surname, female};
+}
 
+
+void addMonarchLocalisations(const std::string& tag,
+	 const std::string& firstName,
+	 const std::string& surname,
+	 const bool female,
+	 HoI4::Localisation& hoi4Localisations)
+{
 	if (!female)
 	{
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "King " + *firstName + " " + *surname, "english");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rei " + *firstName + " " + *surname, "braz_por");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Roi " + *firstName + " " + *surname, "french");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "König " + *firstName + " " + *surname, "german");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Król " + *firstName + " " + *surname, "polish");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Король " + *firstName + " " + *surname, "russian");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rey " + *firstName + " " + *surname, "spanish");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", *firstName + " " + *surname + "王", "japanese");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "King " + firstName + " " + surname, "english");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rei " + firstName + " " + surname, "braz_por");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Roi " + firstName + " " + surname, "french");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "König " + firstName + " " + surname, "german");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Król " + firstName + " " + surname, "polish");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Король " + firstName + " " + surname, "russian");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rey " + firstName + " " + surname, "spanish");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", firstName + " " + surname + "王", "japanese");
 	}
 	else
 	{
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Queen " + *firstName + " " + *surname, "english");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rainha " + *firstName + " " + *surname, "braz_por");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Reine " + *firstName + " " + *surname, "french");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Königin " + *firstName + " " + *surname, "german");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Królowa " + *firstName + " " + *surname, "polish");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Королева " + *firstName + " " + *surname, "russian");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Reina " + *firstName + " " + *surname, "spanish");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", *firstName + " " + *surname + "女王", "japanese");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Queen " + firstName + " " + surname, "english");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rainha " + firstName + " " + surname, "braz_por");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Reine " + firstName + " " + surname, "french");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Königin " + firstName + " " + surname, "german");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Królowa " + firstName + " " + surname, "polish");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Королева " + firstName + " " + surname, "russian");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Reina " + firstName + " " + surname, "spanish");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", firstName + " " + surname + "女王", "japanese");
 	}
 
 	if (!female)
@@ -704,24 +732,54 @@ void HoI4::Country::convertMonarchIdea(const Mappers::GraphicsMapper& graphicsMa
 				  ".GetAdjective]人は団結し、帝国の遺産を誇りに思っています",
 			 "japanese");
 	}
+}
 
-	if (!female)
+
+std::optional<std::string> getMonarchPortrait(const Mappers::GraphicsMapper& graphicsMapper,
+	 const std::string& primaryCulture,
+	 const std::string& primaryCultureGroup,
+	 const bool female,
+	 std::mt19937& generator)
+{
+	const auto monarchPortraits = female ? graphicsMapper.getFemaleMonarchPortraits(primaryCulture, primaryCultureGroup)
+													 : graphicsMapper.getMaleMonarchPortraits(primaryCulture, primaryCultureGroup);
+	if (monarchPortraits.empty())
 	{
-		if (const auto monarchPortraits = graphicsMapper.getMaleMonarchPortraits(primaryCulture, primaryCultureGroup);
-			 !monarchPortraits.empty())
-		{
-			monarchIdeaTexture = monarchPortraits.at(
-				 std::uniform_int_distribution<int>{0, static_cast<int>(monarchPortraits.size() - 1)}(generator));
-		}
+		return std::nullopt;
 	}
-	else
+
+	return monarchPortraits.at(
+		 std::uniform_int_distribution<int>{0, static_cast<int>(monarchPortraits.size() - 1)}(generator));
+}
+
+} // namespace
+
+
+void HoI4::Country::convertMonarchIdea(const Mappers::GraphicsMapper& graphicsMapper,
+	 Names& names,
+	 Localisation& hoi4Localisations,
+	 std::mt19937& femaleChanceGenerator)
+{
+	if (!hasMonarchIdea())
 	{
-		if (const auto monarchPortraits = graphicsMapper.getFemaleMonarchPortraits(primaryCulture, primaryCultureGroup);
-			 !monarchPortraits.empty())
-		{
-			monarchIdeaTexture = monarchPortraits.at(
-				 std::uniform_int_distribution<int>{0, static_cast<int>(monarchPortraits.size() - 1)}(generator));
-		}
+		return;
+	}
+
+	const bool possiblyFemale = std::uniform_int_distribution{1, 20}(femaleChanceGenerator) == 20;
+	const auto [firstName, surname, female] =
+		 getMonarchName(primaryCulture, lastDynasty, possiblyFemale, names, generator);
+	if (!firstName || !surname)
+	{
+		return;
+	}
+
+	addMonarchLocalisations(tag, *firstName, *surname, female, hoi4Localisations);
+
+	if (const auto monarchPortrait =
+			  getMonarchPortrait(graphicsMapper, primaryCulture, primaryCultureGroup, female, generator);
+		 monarchPortrait)
+	{
+		monarchIdeaTexture = *monarchPortrait;
 	}
 
 	ideas.emplace(tag + "_monarch");
@@ -1658,6 +1716,7 @@ void HoI4::Country::transferPuppets(const std::set<std::shared_ptr<Country>>& tr
 	{
 		puppets.erase(puppet->getTag());
 		dominion->addPuppet(puppet, theRegions);
+		puppet->setPuppetMaster(dominion);
 	}
 }
 
@@ -1851,13 +1910,15 @@ const bool HoI4::Country::isEligibleEnemy(std::string target) const
 		allAllies.insert(faction->getLeader()->getAllies().begin(), faction->getLeader()->getAllies().end());
 		allAllies.insert(faction->getLeader()->getTag());
 	}
-	std::string puppetMasterTag;
-	if (puppetMaster)
+	// the overlord, and the overlords above it
+	std::set<std::string> overlords;
+	for (auto overlord = puppetMaster; overlord && !overlords.contains(overlord->getTag());
+		 overlord = overlord->getPuppetMaster())
 	{
-		puppetMasterTag = puppetMaster->getTag();
+		overlords.insert(overlord->getTag());
 	}
 
-	return !allAllies.contains(target) && !puppets.contains(target) && target != puppetMasterTag;
+	return !allAllies.contains(target) && !puppets.contains(target) && !overlords.contains(target);
 }
 
 std::optional<std::string> HoI4::Country::getDominionTag(const std::string& region)

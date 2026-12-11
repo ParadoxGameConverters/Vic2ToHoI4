@@ -31,6 +31,7 @@ class Ideas: commonItems::parser
 
   private:
 	void importIdeologicalIdeas(const std::set<std::string>& majorIdeologies);
+	void importHiddenIdeas(const std::set<std::string>& majorIdeologies);
 	void importGeneralIdeas();
 
 	std::map<std::string, std::vector<IdeaGroup>> ideologicalIdeas;

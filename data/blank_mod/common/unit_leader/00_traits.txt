@@ -2769,7 +2769,6 @@ leader_traits = {
 				OR = {
 					has_idea = best_of_the_best_naval_academy_spirit
 					has_idea = naval_academy_scholarships_spirit
-					has_idea = SOV_purged_junior_navy_officers_3 
 				}
 			}
 		}
@@ -2790,10 +2789,6 @@ leader_traits = {
 			}
 			modifier = {
 				FROM = { has_idea = naval_academy_scholarships_spirit }
-				factor = 0
-			}
-			modifier = { #Purged Junior Navy Officers
-				FROM = { has_idea = SOV_purged_junior_navy_officers_3 }
 				factor = 0
 			}
 			modifier = {
@@ -2817,7 +2812,6 @@ leader_traits = {
 				OR = {
 					has_idea = best_of_the_best_naval_academy_spirit
 					has_idea = naval_academy_scholarships_spirit
-					has_idea = SOV_purged_junior_navy_officers_3 
 				}
 			}
 		}
@@ -2838,10 +2832,6 @@ leader_traits = {
 			}
 			modifier = {
 				FROM = { has_idea = naval_academy_scholarships_spirit }
-				factor = 0
-			}
-			modifier = { #Purged Junior Navy Officers
-				FROM = { has_idea = SOV_purged_junior_navy_officers_3 }
 				factor = 0
 			}
 			modifier = {
@@ -2866,7 +2856,6 @@ leader_traits = {
 				OR = {
 					has_idea = best_of_the_best_naval_academy_spirit
 					has_idea = naval_academy_scholarships_spirit
-					has_idea = SOV_purged_junior_navy_officers_3 
 				}
 			}
 		}
@@ -2887,10 +2876,6 @@ leader_traits = {
 			}
 			modifier = {
 				FROM = { has_idea = naval_academy_scholarships_spirit }
-				factor = 0
-			}
-			modifier = { #Purged Junior Navy Officers
-				FROM = { has_idea = SOV_purged_junior_navy_officers_3 }
 				factor = 0
 			}
 			modifier = {
@@ -2915,7 +2900,6 @@ leader_traits = {
 				OR = {
 					has_idea = best_of_the_best_naval_academy_spirit
 					has_idea = naval_academy_scholarships_spirit
-					has_idea = SOV_purged_junior_navy_officers_3 
 				}
 			}
 		}
@@ -2936,10 +2920,6 @@ leader_traits = {
 			}
 			modifier = {
 				FROM = { has_idea = naval_academy_scholarships_spirit }
-				factor = 0
-			}
-			modifier = { #Purged Junior Navy Officers
-				FROM = { has_idea = SOV_purged_junior_navy_officers_3 }
 				factor = 0
 			}
 			modifier = {
@@ -2964,7 +2944,6 @@ leader_traits = {
 				OR = {
 					has_idea = best_of_the_best_naval_academy_spirit
 					has_idea = naval_academy_scholarships_spirit
-					has_idea = SOV_purged_junior_navy_officers_3 
 				}
 			}
 		}
@@ -2985,10 +2964,6 @@ leader_traits = {
 			}
 			modifier = {
 				FROM = { has_idea = naval_academy_scholarships_spirit }
-				factor = 0
-			}
-			modifier = { #Purged Junior Navy Officers
-				FROM = { has_idea = SOV_purged_junior_navy_officers_3 }
 				factor = 0
 			}
 			modifier = {
@@ -3598,7 +3573,7 @@ leader_traits = {
 	}
 	
 	CHI_dubious_loyalty = {
-		type = { land }
+		type = { land navy }
 		trait_type = personality_trait
 		
 		new_commander_weight = {
@@ -3624,6 +3599,19 @@ leader_traits = {
 			
 		}
 		
+	}
+
+	CHI_watched_officer = {
+		type = { land navy }
+		trait_type = personality_trait
+
+		new_commander_weight = {
+			factor = 0
+		}
+
+		modifier = {
+			experience_gain_factor = -0.25
+		}
 	}
 
 	INS_loyalty_to_indonesia = {

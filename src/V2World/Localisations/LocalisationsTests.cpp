@@ -207,3 +207,38 @@ TEST(Vic2World_Localisations_LocalisationsTests, UpdateDomainCountrySkipsMissing
 
 	ASSERT_NO_THROW(localisations->updateDomainCountry("NON", "Replacement Region English"));
 }
+
+TEST(Vic2World_Localisations_LocalisationsTests, CountriesWithoutNamesGetTheGivenNames)
+{
+	const commonItems::ModFilesystem mod_filesystem;
+	const auto localisations =
+		 Vic2::Localisations::Factory().ImportLocalisations(mod_filesystem, {{"NON", "Name Of File"}});
+
+	EXPECT_EQ("Name Of File", localisations->getTextInLanguage("NON", "english"));
+	EXPECT_EQ("Name Of File", localisations->getTextInLanguage("NON", "french"));
+	EXPECT_EQ("Name Of File", localisations->getTextInLanguage("NON", "finnish"));
+	EXPECT_EQ("Name Of File", localisations->getTextInLanguage("NON_ADJ", "english"));
+	EXPECT_EQ("Name Of File", localisations->getTextInLanguage("NON_ADJ", "german"));
+}
+
+
+TEST(Vic2World_Localisations_LocalisationsTests, CountriesWithNamesKeepThem)
+{
+	const commonItems::ModFilesystem mod_filesystem;
+	const auto localisations =
+		 Vic2::Localisations::Factory().ImportLocalisations(mod_filesystem, {{"TAG", "Name Of File"}});
+
+	EXPECT_EQ("Localisation for $REGION$ replacement English", localisations->getTextInLanguage("TAG", "english"));
+	EXPECT_EQ("Localisation for $REGION$ replacement French", localisations->getTextInLanguage("TAG", "french"));
+	EXPECT_EQ("Name Of File", localisations->getTextInLanguage("TAG_ADJ", "english"));
+}
+
+
+TEST(Vic2World_Localisations_LocalisationsTests, EmptyNamesAreNotGiven)
+{
+	const commonItems::ModFilesystem mod_filesystem;
+	const auto localisations = Vic2::Localisations::Factory().ImportLocalisations(mod_filesystem, {{"NON", ""}});
+
+	EXPECT_TRUE(localisations->getTextInEachLanguage("NON").empty());
+	EXPECT_TRUE(localisations->getTextInEachLanguage("NON_ADJ").empty());
+}

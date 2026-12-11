@@ -66,6 +66,22 @@ void updateIdeologyScriptedTriggers(HoI4::ScriptedTriggers& scriptedTriggers,
 	has_same_ideology_body += "}\n";
 	scriptedTriggers.replaceIdeologyScriptedTrigger("has_same_ideology", has_same_ideology_body);
 
+	// scripts that the converter does not write itself use this, so it has to exist without communism too
+	std::string has_communist_government_body = "= {\n";
+	if (majorIdeologies.contains("communism"))
+	{
+		has_communist_government_body += "\thas_government = communism\n";
+	}
+	else
+	{
+		has_communist_government_body += "\talways = no\n";
+	}
+	has_communist_government_body += "}\n";
+
+	auto hasCommunistGovernment = HoI4::ScriptedTrigger("has_communist_government");
+	hasCommunistGovernment.setBody(has_communist_government_body);
+	scriptedTriggers.addIdeologyTrigger(hasCommunistGovernment);
+
 	if (majorIdeologies.contains("communism"))
 	{
 		std::string big_communist_exists_body = "= {\n";

@@ -2437,6 +2437,57 @@ TEST(Vic2World_Countries_CountryTests, IssueSupportComesFromProvinces)
 }
 
 
+TEST(Vic2World_Countries_CountryTests, AverageMilitancyIsZeroWithoutPops)
+{
+	std::stringstream theStream;
+	theStream << "= {\n";
+	theStream << "\truling_party = 1\n";
+	theStream << "}";
+
+	const commonItems::ModFilesystem mod_filesystem("countries/blank", {});
+	const auto country = Vic2::Country::Factory(mod_filesystem,
+		 *Vic2::StateDefinitions::Builder().build(),
+		 Vic2::CultureGroups::Factory().GetCultureGroups(mod_filesystem))
+									 .createCountry("TAG",
+										  theStream,
+										  Vic2::CommonCountryData(Vic2::CommonCountryDataOptions{}),
+										  std::vector{*Vic2::Party::Builder().Build()},
+										  *Vic2::StateLanguageCategories::Builder().build(),
+										  0.05F,
+										  std::nullopt);
+
+	ASSERT_EQ(0.0F, country->getAverageMilitancy());
+}
+
+
+TEST(Vic2World_Countries_CountryTests, AverageMilitancyIsWeightedByPopSize)
+{
+	std::stringstream theStream;
+	theStream << "= {\n";
+	theStream << "\truling_party = 1\n";
+	theStream << "}";
+
+	const commonItems::ModFilesystem mod_filesystem("countries/blank", {});
+	auto country = Vic2::Country::Factory(mod_filesystem,
+		 *Vic2::StateDefinitions::Builder().build(),
+		 Vic2::CultureGroups::Factory().GetCultureGroups(mod_filesystem))
+							 .createCountry("TAG",
+								  theStream,
+								  Vic2::CommonCountryData(Vic2::CommonCountryDataOptions{}),
+								  std::vector{*Vic2::Party::Builder().Build()},
+								  *Vic2::StateLanguageCategories::Builder().build(),
+								  0.05F,
+								  std::nullopt);
+	country->addProvince(1,
+		 Vic2::Province::Builder()
+			  .setNumber(1)
+			  .setPops({Pop(PopOptions{.size = 30, .militancy = 2.0}), Pop(PopOptions{.size = 10, .militancy = 6.0})})
+			  .build());
+
+	ASSERT_FLOAT_EQ(3.0F, country->getAverageMilitancy());
+}
+
+
 TEST(Vic2World_Countries_CountryTests, NameMissingByDefault)
 {
 	std::stringstream theStream;

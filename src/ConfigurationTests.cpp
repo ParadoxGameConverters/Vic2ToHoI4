@@ -324,6 +324,64 @@ TEST(ConfigurationTests, InstallationVersionsAreLogged)
 	EXPECT_THAT(log.str(), testing::HasSubstr("[INFO] No mods were detected in savegame. Skipping mod processing."));
 }
 
+TEST(ConfigurationTests, PlainHoI4ModPathGivesNoWarning)
+{
+	std::stringstream input;
+	input << R"(targetGameModPath = "C:\MyDocuments\Paradox Interactive\Hearts of Iron IV\mod")";
+
+	std::stringstream log;
+	auto stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	const commonItems::ConverterVersion converterVersion;
+	Configuration::Factory().importConfiguration(input, converterVersion);
+
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("[WARNING] Your HoI4 mod folder")));
+}
+
+
+TEST(ConfigurationTests, NonEnglishHoI4ModPathGivesWarning)
+{
+	std::stringstream input;
+	input << "targetGameModPath = \"C:\\Users\\Kori\xC5\xA1tenik\\Documents\\Hearts of Iron IV\\mod\"";
+
+	std::stringstream log;
+	auto stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	const commonItems::ConverterVersion converterVersion;
+	Configuration::Factory().importConfiguration(input, converterVersion);
+
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Your HoI4 mod folder"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("has non-English characters in it."));
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("is in OneDrive.")));
+}
+
+
+TEST(ConfigurationTests, OneDriveHoI4ModPathGivesWarning)
+{
+	std::stringstream input;
+	input << R"(targetGameModPath = "C:\Users\user\OneDrive\Documents\Paradox Interactive\Hearts of Iron IV\mod")";
+
+	std::stringstream log;
+	auto stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	const commonItems::ConverterVersion converterVersion;
+	Configuration::Factory().importConfiguration(input, converterVersion);
+
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Your HoI4 mod folder"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("is in OneDrive."));
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("has non-English characters in it.")));
+}
+
+
 TEST(ConfigurationTests, HoI4ModPathIsLogged)
 {
 	std::stringstream input;
@@ -841,6 +899,50 @@ TEST(ConfigurationTests, RemoveCoresCanBeSetToRemoveNone)
 	const auto theConfiguration = Configuration::Factory().importConfiguration(input, converterVersion);
 
 	ASSERT_EQ(removeCoresOptions::remove_none, theConfiguration->getRemoveCores());
+}
+
+
+TEST(ConfigurationTests, ResourcesDefaultToVanilla)
+{
+	std::stringstream input;
+	const commonItems::ConverterVersion converterVersion;
+	const auto theConfiguration = Configuration::Factory().importConfiguration(input, converterVersion);
+
+	ASSERT_EQ(resourcesOptions::vanilla, theConfiguration->getResources());
+}
+
+
+TEST(ConfigurationTests, ResourcesCanBeSetToConverted)
+{
+	std::stringstream input;
+	input << R"(resources = "converted")";
+	const commonItems::ConverterVersion converterVersion;
+	const auto theConfiguration = Configuration::Factory().importConfiguration(input, converterVersion);
+
+	ASSERT_EQ(resourcesOptions::converted, theConfiguration->getResources());
+}
+
+
+TEST(ConfigurationTests, ResourcesCanBeSetToScaled)
+{
+	std::stringstream input;
+	input << R"(resources = "scaled")";
+	const commonItems::ConverterVersion converterVersion;
+	const auto theConfiguration = Configuration::Factory().importConfiguration(input, converterVersion);
+
+	ASSERT_EQ(resourcesOptions::scaled, theConfiguration->getResources());
+}
+
+
+TEST(ConfigurationTests, ResourcesCanBeSetToVanilla)
+{
+	std::stringstream input;
+	input << "resources = \"scaled\"\n";
+	input << R"(resources = "vanilla")";
+	const commonItems::ConverterVersion converterVersion;
+	const auto theConfiguration = Configuration::Factory().importConfiguration(input, converterVersion);
+
+	ASSERT_EQ(resourcesOptions::vanilla, theConfiguration->getResources());
 }
 
 

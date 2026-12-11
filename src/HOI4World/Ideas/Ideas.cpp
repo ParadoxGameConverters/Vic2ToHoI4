@@ -1,6 +1,7 @@
 #include "src/HOI4World/Ideas/Ideas.h"
 #include "external/common_items/CommonRegexes.h"
 #include "external/common_items/Log.h"
+#include "external/common_items/OSCompatibilityLayer.h"
 #include "external/common_items/ParserHelpers.h"
 #include "src/HOI4World/Ideas/IdeaGroup.h"
 #include "src/HOI4World/Ideas/IdeaUpdaters.h"
@@ -12,6 +13,7 @@ HoI4::Ideas::Ideas(const std::set<std::string>& majorIdeologies) noexcept
 {
 	Log(LogLevel::Info) << "\tImporting ideas";
 	importIdeologicalIdeas(majorIdeologies);
+	importHiddenIdeas(majorIdeologies);
 	importGeneralIdeas();
 
 	updateIdeas(majorIdeologies);
@@ -28,6 +30,28 @@ void HoI4::Ideas::importIdeologicalIdeas(const std::set<std::string>& majorIdeol
 			 });
 
 		parseFile("Configurables/ideologicalIdeas/" + ideology + ".txt");
+		clearRegisteredKeywords();
+	}
+}
+
+
+void HoI4::Ideas::importHiddenIdeas(const std::set<std::string>& majorIdeologies)
+{
+	// scripts the converter does not write refer to ideas of ideologies that may not be in the game
+	for (const auto& file: commonItems::GetAllFilesInFolder(std::filesystem::path("Configurables/ideologicalIdeas")))
+	{
+		const auto ideology = file.stem().string();
+		if (file.extension() != ".txt" || majorIdeologies.contains(ideology))
+		{
+			continue;
+		}
+
+		registerRegex(commonItems::catchallRegex,
+			 [this, ideology](const std::string& groupName, std::istream& theStream) {
+				 ideologicalIdeas[groupName].push_back(IdeaGroup(ideology, theStream).getHiddenIdeas());
+			 });
+
+		parseFile(std::filesystem::path("Configurables/ideologicalIdeas") / file.filename());
 		clearRegisteredKeywords();
 	}
 }
