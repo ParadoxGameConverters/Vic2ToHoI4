@@ -237,3 +237,40 @@ TEST(HoI4World_Ideas_IdeaGroupTests, GetIdeaReturnsIdea)
 
 	ASSERT_EQ(expectedOutput.str(), actualOutput.str());
 }
+
+
+TEST(HoI4World_Ideas_IdeaGroupTests, HiddenIdeasCanNotBeSeenOrTaken)
+{
+	std::stringstream input;
+	input << "= {\n";
+	input << "\t\tspirit_one = {\n";
+	input << "\t\t\tledger = army\n";
+	input << "\t\t\tvisible = { has_government = communism }\n";
+	input << "\t\t\tmodifier = { army_leader_start_level = 1 }\n";
+	input << "\t\t}\n";
+	input << "\t\tnot_a_spirit = {\n";
+	input << "\t\t\tmodifier = { stability_factor = 0.1 }\n";
+	input << "\t\t}\n";
+	input << "\t}";
+	const HoI4::IdeaGroup theIdeaGroup("theName", input);
+
+	std::stringstream actualOutput;
+	actualOutput << theIdeaGroup.getHiddenIdeas();
+
+	std::stringstream expectedOutput;
+	expectedOutput << "\ttheName = {\n";
+	expectedOutput << "\n";
+	expectedOutput << "\t\tspirit_one = {\n";
+	expectedOutput << "\t\t\tledger = army\n";
+	expectedOutput << "\t\t\tallowed = { always = no }\n";
+	expectedOutput << "\t\t\tvisible = { always = no }\n";
+	expectedOutput << "\t\t}\n";
+	expectedOutput << "\n";
+	expectedOutput << "\t\tnot_a_spirit = {\n";
+	expectedOutput << "\t\t\tallowed = { always = no }\n";
+	expectedOutput << "\t\t\tvisible = { always = no }\n";
+	expectedOutput << "\t\t}\n";
+	expectedOutput << "\t}\n";
+
+	ASSERT_EQ(expectedOutput.str(), actualOutput.str());
+}
