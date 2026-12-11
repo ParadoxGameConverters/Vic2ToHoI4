@@ -8,6 +8,7 @@
 #include <map>
 #include <optional>
 #include <random>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -95,6 +96,12 @@ class Names::Factory: commonItems::parser
   public:
 	std::unique_ptr<Names> getNames(const Configuration& theConfiguration);
 
+	// HoI4 never repeats a name and surname combination, so a handful of surnames quickly runs out. Cultures with too
+	// few surnames also get the surnames of the other cultures in their culture group.
+	static void supplementSurnames(std::map<std::string, std::vector<std::string>>& surnames,
+		 const std::map<std::string, std::vector<std::string>>& cultureGroups,
+		 size_t minimumSurnames);
+
   private:
 	void processVic2CulturesFile(const std::filesystem::path& filename);
 	void processNamesFile();
@@ -117,6 +124,10 @@ class Names::Factory: commonItems::parser
 	std::map<std::string, std::vector<std::string>> electronicCompanyNames;
 
 	std::map<std::string, std::vector<std::string>> intelligenceAgencyNames;
+
+	// the cultures in each culture group
+	std::map<std::string, std::vector<std::string>> cultureGroups;
+	std::set<std::string> groupedCultures;
 };
 
 } // namespace HoI4

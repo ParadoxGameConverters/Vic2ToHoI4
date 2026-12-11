@@ -6,7 +6,18 @@
 #include "src/Configuration.h"
 #include "src/HOI4World/Names/CultureGroupNames.h"
 #include "src/HOI4World/Names/CultureNames.h"
+#include <algorithm>
+#include <iterator>
 #include <ranges>
+
+
+
+namespace
+{
+
+constexpr size_t minimumSurnames = 5;
+
+} // namespace
 
 
 
@@ -26,6 +37,7 @@ std::unique_ptr<HoI4::Names> HoI4::Names::Factory::getNames(const Configuration&
 	processVic2CulturesFile(theConfiguration.getVic2Path() / "common/cultures.txt");
 
 	processNamesFile();
+	supplementSurnames(surnames, cultureGroups, minimumSurnames);
 	if (theConfiguration.getDebug())
 	{
 		checkForNames();
@@ -49,7 +61,7 @@ std::unique_ptr<HoI4::Names> HoI4::Names::Factory::getNames(const Configuration&
 void HoI4::Names::Factory::processVic2CulturesFile(const std::filesystem::path& filename)
 {
 	clearRegisteredKeywords();
-	registerRegex(commonItems::catchallRegex, [this](const std::string& unused, std::istream& theStream) {
+	registerRegex(commonItems::catchallRegex, [this](const std::string& cultureGroup, std::istream& theStream) {
 		CultureGroupNames theGroup(theStream);
 		for (auto& newMaleNameMapping: theGroup.takeMaleNames())
 		{
@@ -57,6 +69,10 @@ void HoI4::Names::Factory::processVic2CulturesFile(const std::filesystem::path& 
 		}
 		for (auto& newSurnameMapping: theGroup.takeSurnames())
 		{
+			if (groupedCultures.insert(newSurnameMapping.first).second)
+			{
+				cultureGroups[cultureGroup].push_back(newSurnameMapping.first);
+			}
 			addNamesToMap(surnames, newSurnameMapping.first, std::move(newSurnameMapping.second));
 		}
 	});
@@ -85,6 +101,42 @@ void HoI4::Names::Factory::processNamesFile()
 	});
 
 	parseFile("Configurables/names.txt");
+}
+
+
+void HoI4::Names::Factory::supplementSurnames(std::map<std::string, std::vector<std::string>>& surnames,
+	 const std::map<std::string, std::vector<std::string>>& cultureGroups,
+	 size_t minimumSurnames)
+{
+	// the surnames each culture started with, so the result doesn't depend on the order cultures are handled in
+	const auto originalSurnames = surnames;
+
+	for (const auto& cultures: cultureGroups | std::views::values)
+	{
+		for (const auto& culture: cultures)
+		{
+			auto& cultureSurnames = surnames[culture];
+			if (cultureSurnames.size() >= minimumSurnames)
+			{
+				continue;
+			}
+
+			for (const auto& otherCulture: cultures)
+			{
+				const auto otherSurnames = originalSurnames.find(otherCulture);
+				if ((otherCulture == culture) || (otherSurnames == originalSurnames.end()))
+				{
+					continue;
+				}
+
+				std::ranges::copy_if(otherSurnames->second,
+					 std::back_inserter(cultureSurnames),
+					 [&cultureSurnames](const std::string& surname) {
+						 return std::ranges::find(cultureSurnames, surname) == cultureSurnames.end();
+					 });
+			}
+		}
+	}
 }
 
 
