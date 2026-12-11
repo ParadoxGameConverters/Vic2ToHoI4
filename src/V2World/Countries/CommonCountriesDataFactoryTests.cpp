@@ -22,16 +22,17 @@ TEST(Vic2World_Countries_CommonCountriesDataTests, ItemsCanBeImported)
 		 Vic2::ImportCommonCountriesData(commonItems::ModFilesystem("vanilla_common_countries_data", {}));
 
 	EXPECT_THAT(common_country_data,
-		 testing::UnorderedElementsAre(testing::Pair("ONE",
-													  Vic2::CommonCountryData(Vic2::CommonCountryDataOptions{
-															.color_ = commonItems::Color(std::array<int, 3>{1, 2, 3}),
-															.parties_ = {*Vic2::Party::Builder{}.setName("ONE_conservative").Build(),
-																 *Vic2::Party::Builder{}.setName("ONE_liberal").Build()}})),
+		 testing::UnorderedElementsAre(
+			  testing::Pair("ONE",
+					Vic2::CommonCountryData(Vic2::CommonCountryDataOptions{.name_ = "TestCountryOne",
+						 .color_ = commonItems::Color(std::array<int, 3>{1, 2, 3}),
+						 .parties_ = {*Vic2::Party::Builder{}.setName("ONE_conservative").Build(),
+							  *Vic2::Party::Builder{}.setName("ONE_liberal").Build()}})),
 			  testing::Pair("TWO",
-					Vic2::CommonCountryData(
-						 Vic2::CommonCountryDataOptions{.color_ = commonItems::Color(std::array<int, 3>{2, 4, 6}),
-							  .parties_ = {*Vic2::Party::Builder{}.setName("TWO_conservative").Build(),
-									*Vic2::Party::Builder{}.setName("TWO_liberal").Build()}}))));
+					Vic2::CommonCountryData(Vic2::CommonCountryDataOptions{.name_ = "TestCountryTwo",
+						 .color_ = commonItems::Color(std::array<int, 3>{2, 4, 6}),
+						 .parties_ = {*Vic2::Party::Builder{}.setName("TWO_conservative").Build(),
+							  *Vic2::Party::Builder{}.setName("TWO_liberal").Build()}}))));
 
 	EXPECT_THAT(parties,
 		 testing::ElementsAre(*Vic2::Party::Builder{}.setName("ONE_conservative").Build(),
