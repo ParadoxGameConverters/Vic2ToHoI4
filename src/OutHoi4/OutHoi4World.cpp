@@ -45,6 +45,7 @@
 #include <iterator>
 #include <optional>
 #include <ranges>
+#include <set>
 
 
 
@@ -596,7 +597,9 @@ void HoI4::outputBookmarks(const std::vector<std::shared_ptr<Country>>& greatPow
 			bookmarkFile << "\t\tdefault = yes\n";
 		}
 
-		for (const auto& greatPower: greatPowers)
+		// the bookmark window only has room for seven majors next to the other countries entry
+		constexpr size_t maxBookmarkMajors = 7;
+		for (const auto& greatPower: greatPowers | std::views::take(maxBookmarkMajors))
 		{
 			// Vic2 Great powers become majors in bookmark
 			bookmarkFile << "\t\t" + greatPower->getTag() + "= {\n";
@@ -628,13 +631,22 @@ void HoI4::outputBookmarks(const std::vector<std::shared_ptr<Country>>& greatPow
 			return countries.at(a)->getStrengthOverTime(1.0) > countries.at(b)->getStrengthOverTime(3.0);
 		});
 
+		// great powers that did not fit among the majors go with the minors
+		std::set<std::string> minorGreatPowers;
+		for (const auto& greatPower: greatPowers | std::views::drop(maxBookmarkMajors))
+		{
+			minorGreatPowers.insert(greatPower->getTag());
+		}
+
 		// then remove all but the strongest 22
-		if (tags.size() > 23)
+		const size_t maxOtherMinors = 23 - std::min<size_t>(23, minorGreatPowers.size());
+		if (tags.size() > maxOtherMinors)
 		{
 			auto trimHere = tags.begin();
-			std::advance(trimHere, 23);
+			std::advance(trimHere, maxOtherMinors);
 			tags.erase(trimHere, tags.end());
 		}
+		tags.insert(tags.end(), minorGreatPowers.begin(), minorGreatPowers.end());
 
 		// then alphabetize them
 		std::ranges::sort(tags);
@@ -648,9 +660,14 @@ void HoI4::outputBookmarks(const std::vector<std::shared_ptr<Country>>& greatPow
 			// issues however
 			bookmarkFile << "\t\t" + country->getTag() + " = {\n";
 			bookmarkFile << "\t\t\tminor = yes\n";
-			bookmarkFile << "\t\t\thistory = \"" + country->getGovernmentIdeology() + "_SP_CONV_DESC\"\n";
+			const std::string description = minorGreatPowers.contains(tag) ? "_GP_CONV_DESC" : "_SP_CONV_DESC";
+			bookmarkFile << "\t\t\thistory = \"" + country->getGovernmentIdeology() + description + "\"\n";
 			bookmarkFile << "\t\t\tideology = " + country->getGovernmentIdeology() + "\n";
 			bookmarkFile << "\t\t\tideas = { ";
+			if (minorGreatPowers.contains(tag))
+			{
+				bookmarkFile << "great_power ";
+			}
 			for (const auto& idea: country->getIdeas())
 			{
 				bookmarkFile << idea << " ";
