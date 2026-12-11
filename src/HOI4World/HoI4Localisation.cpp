@@ -681,12 +681,12 @@ void HoI4::Localisation::createUnrecognizedNationLocalisations(const std::string
 				 articleRules);
 		}
 
-		addLocalisationsInAllLanguages(tag,
-			 "_ADJ",
-			 "",
-			 ideology,
-			 vic2Localisations.getTextInEachLanguage(region + "_ADJ"),
-			 articleRules);
+		auto adjectives = vic2Localisations.getTextInEachLanguage("unrecognized_" + region + "_ADJ");
+		if (adjectives.empty())
+		{
+			adjectives = vic2Localisations.getTextInEachLanguage(region + "_ADJ");
+		}
+		addLocalisationsInAllLanguages(tag, "_ADJ", "", ideology, adjectives, articleRules);
 	}
 }
 
