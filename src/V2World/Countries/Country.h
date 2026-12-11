@@ -102,6 +102,8 @@ class Country
 	[[nodiscard]] bool hasCoreOnCapital() const;
 	[[nodiscard]] int32_t getEmployedWorkers() const;
 	[[nodiscard]] float getAverageIssueSupport(const std::string& issueName) const;
+	// the average militancy of the population, from 0 to 10
+	[[nodiscard]] float getAverageMilitancy() const;
 	[[nodiscard]] std::optional<std::string> getName(const std::string& language) const;
 	[[nodiscard]] std::optional<std::string> getAdjective(const std::string& language) const;
 	[[nodiscard]] std::vector<std::string> getShipNames(const std::string& category) const;

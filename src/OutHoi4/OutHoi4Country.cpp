@@ -16,6 +16,7 @@
 #include "src/OutHoi4/Operative/OutOperative.h"
 #include "src/OutHoi4/OutFocusTree.h"
 #include "src/OutHoi4/OutTechnologies.h"
+#include <algorithm>
 #include <ranges>
 #include <string>
 
@@ -1186,15 +1187,31 @@ void outputIdeas(std::ostream& output,
 }
 
 
+// A percentage as a fraction with two decimals: 5 is 0.05 and 100 is 1.00
+std::string percentToFraction(int percent)
+{
+	const int clamped = std::clamp(percent, 0, 100);
+
+	std::string fraction = std::to_string(clamped / 100) + '.';
+	if (clamped % 100 < 10)
+	{
+		fraction += '0';
+	}
+	fraction += std::to_string(clamped % 100);
+
+	return fraction;
+}
+
+
 void outputStability(std::ostream& output, const int& stability)
 {
-	output << "set_stability = 0." << stability << "\n";
+	output << "set_stability = " << percentToFraction(stability) << "\n";
 }
 
 
 void outputWarSupport(std::ostream& output, const int& warSupport)
 {
-	output << "set_war_support = 0." << warSupport << "\n";
+	output << "set_war_support = " << percentToFraction(warSupport) << "\n";
 }
 
 

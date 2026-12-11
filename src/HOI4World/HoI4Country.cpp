@@ -2,6 +2,7 @@
 #include "external/common_items/CommonFunctions.h"
 #include "external/common_items/Log.h"
 #include "external/common_items/OSCompatibilityLayer.h"
+#include "src/HOI4World/CountryStability.h"
 #include "src/HOI4World/Diplomacy/HoI4War.h"
 #include "src/HOI4World/HoI4Localisation.h"
 #include "src/HOI4World/HoI4World.h"
@@ -101,6 +102,21 @@ HoI4::Country::Country(std::string tag,
 		{
 			warSupport = 15;
 		}
+
+		std::optional<double> rulingPartySupport;
+		if (const auto& vic2RulingParty = sourceCountry.getRulingParty(); vic2RulingParty)
+		{
+			const auto& upperHouse = sourceCountry.getUpperHouseComposition();
+			if (const auto support = upperHouse.find(vic2RulingParty->getIdeology()); support != upperHouse.end())
+			{
+				rulingPartySupport = support->second;
+			}
+			else if (!upperHouse.empty())
+			{
+				rulingPartySupport = 0.0;
+			}
+		}
+		stability = convertStability(rulingPartySupport, sourceCountry.getAverageMilitancy());
 	}
 
 	for (const auto& flag: sourceCountry.getFlags())
@@ -143,7 +159,7 @@ HoI4::Country::Country(const std::shared_ptr<Country> owner,
 	 primaryCulture(owner->primaryCulture), primaryCultureGroup(owner->primaryCultureGroup), civilized(owner->civilized),
 	 rulingParty(owner->rulingParty), parties(owner->parties), upperHouseComposition(owner->upperHouseComposition),
 	 lastElection(owner->lastElection), color(owner->color), graphicalCulture(owner->graphicalCulture),
-	 graphicalCulture2d(owner->graphicalCulture2d), warSupport(owner->warSupport),
+	 graphicalCulture2d(owner->graphicalCulture2d), stability(owner->stability), warSupport(owner->warSupport),
 	 oldTechnologiesAndInventions(owner->oldTechnologiesAndInventions), atWar(owner->atWar), shipNames(owner->shipNames),
 	 generatedDominion(true), region(region_), puppetMaster(owner), puppetMasterOldTag(owner->getOldTag()),
 	 governmentIdeology(owner->getGovernmentIdeology()), leaderIdeology(owner->getLeaderIdeology()), oldCapital(-1)
