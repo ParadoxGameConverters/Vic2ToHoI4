@@ -408,7 +408,8 @@ HoI4::World::World(const Vic2::World& sourceWorld,
 	operations = Operations::Factory().getOperations();
 	operations->updateOperations(ideologies->getMajorIdeologies());
 
-	soundEffects = SoundEffectsFactory().createSoundEffects(countries);
+	Log(LogLevel::Info) << "\tCreating voices";
+	soundEffects = SoundEffectsFactory(theConfiguration.getHoI4Path()).createSoundEffects(countries);
 
 	recordUnbuiltCanals(sourceWorld);
 	adjacencyRules = std::make_unique<AdjacencyRules>(states->getStates());

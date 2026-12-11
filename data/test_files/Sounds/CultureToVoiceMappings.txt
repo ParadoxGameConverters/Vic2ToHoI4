@@ -1,3 +1,4 @@
-test_effect = {
-	link = { culture = test_culture sound = test_sound }
-}
+# Test culture voices
+link = { voices = { GER } culture_groups = { germanic } }
+link = { voices = { AUS GER } cultures = { south_german } }
+link = { voices = { SIA conv_SIA } cultures = { thai } culture_groups = { lao_group } }
