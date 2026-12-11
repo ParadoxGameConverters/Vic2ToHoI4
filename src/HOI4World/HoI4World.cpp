@@ -376,6 +376,7 @@ HoI4::World::World(const Vic2::World& sourceWorld,
 	HoI4WarCreator warCreator(this, *theMapData, *provinceDefinitions, *hoi4Localisations, theConfiguration);
 
 	transferPuppetsToDominions();
+	addTechnologySharingGroupLocalisations();
 
 	addFocusTrees(theConfiguration.getDebug());
 	adjustedBranches = std::make_unique<AdjustedBranches>(AdjustedBranches(countries,
@@ -1036,6 +1037,18 @@ void HoI4::World::transferPuppetsToDominions()
 			{
 				country->transferPuppets(puppets, dominion->second, *theRegions);
 			}
+		}
+	}
+}
+
+
+void HoI4::World::addTechnologySharingGroupLocalisations()
+{
+	for (const auto& [tag, country]: countries)
+	{
+		if (!country->getPuppets().empty())
+		{
+			hoi4Localisations->addTechnologySharingGroupLocalisations(tag);
 		}
 	}
 }

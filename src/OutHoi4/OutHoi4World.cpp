@@ -32,6 +32,7 @@
 #include "src/OutHoi4/OutHoi4Country.h"
 #include "src/OutHoi4/OutLocalisation.h"
 #include "src/OutHoi4/OutOnActions.h"
+#include "src/OutHoi4/OutTechnologySharingGroups.h"
 #include "src/OutHoi4/PeaceConference/OutAiPeace.h"
 #include "src/OutHoi4/PeaceConference/OutCostModifiers.h"
 #include "src/OutHoi4/Scorers/OutScorers.h"
@@ -267,6 +268,7 @@ void HoI4::OutputWorld(const World& world,
 		}
 	}
 	outputEquipmentIcons(theConfiguration.getHoI4Path(), tags, outputName);
+	outputTechnologySharingGroups(world.getCountries(), outputName);
 
 	outMonarchInterface(outputName, world.getCountries());
 	copyAdjustedFocusFiles(outputName, world.getAdjustedFocusBranches());

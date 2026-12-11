@@ -185,6 +185,7 @@ class World: commonItems::parser
 	void addDominions(Mappers::CountryMapper::Factory& countryMapperFactory);
 	void adjustCountryColors();
 	void transferPuppetsToDominions();
+	void addTechnologySharingGroupLocalisations();
 	void addUnrecognizedNations(Mappers::CountryMapper::Factory& countryMapperFactory,
 		 const Mappers::ProvinceMapper& provinceMapper,
 		 const Vic2::World& sourceWorld);
