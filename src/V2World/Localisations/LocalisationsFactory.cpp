@@ -28,7 +28,8 @@ constexpr std::array<std::pair<const char*, Vic2::Encoding>, 13> languages = {{
 
 
 std::unique_ptr<Vic2::Localisations> Vic2::Localisations::Factory::ImportLocalisations(
-	 const commonItems::ModFilesystem& mod_filesystem)
+	 const commonItems::ModFilesystem& mod_filesystem,
+	 const std::map<std::string, std::string>& country_names)
 {
 	Log(LogLevel::Info) << "Reading Vic2 localisation";
 
@@ -40,6 +41,7 @@ std::unique_ptr<Vic2::Localisations> Vic2::Localisations::Factory::ImportLocalis
 	{
 		ReadFromFile(file);
 	}
+	AddMissingCountryNames(country_names);
 
 	for (auto& localisation: localisations_)
 	{
@@ -103,6 +105,26 @@ void Vic2::Localisations::Factory::ProcessLine(const std::string& line)
 		{
 			localisation_to_key_map_[UTF8Result] = key;
 		}
+	}
+}
+
+
+void Vic2::Localisations::Factory::AddMissingCountryNames(const std::map<std::string, std::string>& country_names)
+{
+	for (const auto& [tag, raw_name]: country_names)
+	{
+		if (raw_name.empty())
+		{
+			continue;
+		}
+
+		const auto name = ConvertToUtf8(raw_name, Encoding::Win1252);
+		if (localisations_[tag].try_emplace("english", name).second)
+		{
+			Log(LogLevel::Info) << "\t" << tag << " has no name in the localisation. Using " << name
+									  << ", the name of its file.";
+		}
+		localisations_[tag + "_ADJ"].try_emplace("english", name);
 	}
 }
 

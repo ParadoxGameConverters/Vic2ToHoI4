@@ -25,11 +25,34 @@ Vic2::CommonCountryData::Factory::Factory()
 }
 
 
+namespace
+{
+
+// countries/East India Company.txt -> East India Company
+std::string GetNameFromFilename(const std::string& filename)
+{
+	auto name = filename;
+	if (const auto last_separator = name.find_last_of("/\\"); last_separator != std::string::npos)
+	{
+		name = name.substr(last_separator + 1);
+	}
+	if (const auto extension = name.find_last_of('.'); extension != std::string::npos)
+	{
+		name = name.substr(0, extension);
+	}
+
+	return name;
+}
+
+} // namespace
+
+
 std::unique_ptr<Vic2::CommonCountryData> Vic2::CommonCountryData::Factory::ImportCommonCountryData(
 	 const std::string& filename,
 	 const commonItems::ModFilesystem& mod_filesystem)
 {
 	common_country_data_ = std::make_unique<CommonCountryData>();
+	common_country_data_->name_ = GetNameFromFilename(filename);
 
 	if (const auto possible_file = mod_filesystem.GetActualFileLocation("common/" + filename); possible_file)
 	{
