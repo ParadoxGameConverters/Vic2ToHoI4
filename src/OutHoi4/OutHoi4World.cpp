@@ -27,6 +27,7 @@
 #include "src/OutHoi4/OccupationLaws/OutOccupationLaws.h"
 #include "src/OutHoi4/Operations/OutOperations.h"
 #include "src/OutHoi4/OperativeNames/OutOperativeNames.h"
+#include "src/OutHoi4/OutEquipmentIcons.h"
 #include "src/OutHoi4/OutFocusTree.h"
 #include "src/OutHoi4/OutHoi4Country.h"
 #include "src/OutHoi4/OutLocalisation.h"
@@ -256,6 +257,17 @@ void HoI4::OutputWorld(const World& world,
 	outputScorers(world.getScorers(), theConfiguration);
 	outCountryCategories(world.getCountryCategories(), outputName);
 	outputSounds(outputName, world.getSoundEffects());
+
+	std::set<std::string> tags;
+	for (const auto& [tag, country]: world.getCountries())
+	{
+		if (country->getCapitalState())
+		{
+			tags.insert(tag);
+		}
+	}
+	outputEquipmentIcons(theConfiguration.getHoI4Path(), tags, outputName);
+
 	outMonarchInterface(outputName, world.getCountries());
 	copyAdjustedFocusFiles(outputName, world.getAdjustedFocusBranches());
 	OutputCostModifiers(outputName, world.getMajorIdeologies(), world.GetIdeologicalCostModifiers());
