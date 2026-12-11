@@ -904,7 +904,7 @@ void HoI4::World::addDominions(Mappers::CountryMapper::Factory& countryMapperFac
 		auto possibleCapitalState = dominion->getCapitalState();
 		if (!possibleCapitalState)
 		{
-			return;
+			continue;
 		}
 		auto& modifiableStates = states->getModifiableStates();
 		if (auto capital = modifiableStates.find(*possibleCapitalState); capital != modifiableStates.end())
