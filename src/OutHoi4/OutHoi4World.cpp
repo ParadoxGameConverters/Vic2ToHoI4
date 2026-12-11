@@ -437,7 +437,7 @@ void HoI4::outputCountries(const std::map<std::string, std::shared_ptr<Country>>
 		if (country->getCapitalState())
 		{
 			const auto& specificMilitaryMappings = theMilitaryMappings.getMilitaryMappings(theConfiguration.getVic2Mods());
-			outputCountry(specificMilitaryMappings.getDivisionTemplates(), *country, theConfiguration);
+			outputCountry(specificMilitaryMappings.getDivisionTemplates(), *country, countries, theConfiguration);
 		}
 	}
 
