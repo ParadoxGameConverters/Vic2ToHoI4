@@ -98,7 +98,7 @@ technologies = {
 		}
 
 		category_vehicle_infantry = {
-			soft_attack = 0.05
+			soft_attack = 0.1
 		}
 
 		path = {
@@ -188,7 +188,7 @@ technologies = {
 		}
 
 		category_vehicle_infantry = {
-			soft_attack = 0.05
+			soft_attack = 0.1
 		}
 
 		path = {
@@ -1439,17 +1439,17 @@ technologies = {
 			# All participants in this war will want to have this tech as early as possible
 			modifier = {
 				factor = 2
-				date > "1937.1.1"
+				date > 1937.1.1
 			}
 
 			modifier = {
 				factor = 2
-				date > "1938.1.1"
+				date > 1938.1.1
 			}
 
 			modifier = {
 				factor = 2
-				date > "1939.1.1"
+				date > 1939.1.1
 			}
 			modifier = {
 				has_war = yes
@@ -1460,10 +1460,6 @@ technologies = {
 
 	support_weapons2 = {
 
-		field_guns = {
-			defense = 0.1
-			soft_attack = 0.1
-		}
 		fire_support = {
 			defense = 0.15
 			breakthrough = 0.15
@@ -1541,11 +1537,6 @@ technologies = {
 
 	support_weapons3 = {
 
-		field_guns = {
-			defense = 0.1
-			soft_attack = 0.1
-		}
-
 		fire_support = {
 			defense = 0.15
 			breakthrough = 0.15
@@ -1622,10 +1613,6 @@ technologies = {
 
 	support_weapons4 = {
 
-		field_guns = {
-			defense = 0.1
-			soft_attack = 0.1
-		}
 
 		fire_support = {
 			defense = 0.15
@@ -3023,6 +3010,27 @@ technologies = {
 
 		enable_subunits = {
 			northern_territory_recon_support
+		}
+	}
+
+	##### FROM ROMANIAN FOCUS ####
+
+	TtbE_river_fleet_tech = { #hidden tech to boost Romania via Expand our River Fleet focus
+		# Remember to update tt: ROM_river_fleet_idea_bonus_tt
+
+		allow = {
+			always = no
+		}
+
+		research_cost = 1
+		start_year = 1936
+
+		category_all_infantry = {
+			river = {
+				movement = 0.05
+				attack = 0.05
+				defence = 0.1
+			}
 		}
 	}
 

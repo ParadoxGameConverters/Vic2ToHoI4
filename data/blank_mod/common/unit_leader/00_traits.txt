@@ -3598,7 +3598,7 @@ leader_traits = {
 	}
 	
 	CHI_dubious_loyalty = {
-		type = { land }
+		type = { land navy }
 		trait_type = personality_trait
 		
 		new_commander_weight = {
@@ -3624,6 +3624,19 @@ leader_traits = {
 			
 		}
 		
+	}
+
+	CHI_watched_officer = {
+		type = { land navy }
+		trait_type = personality_trait
+
+		new_commander_weight = {
+			factor = 0
+		}
+
+		modifier = {
+			experience_gain_factor = -0.25
+		}
 	}
 
 	INS_loyalty_to_indonesia = {
