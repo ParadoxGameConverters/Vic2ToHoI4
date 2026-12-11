@@ -785,52 +785,94 @@ void HoI4::World::adjustCountryColors()
 }
 
 
+namespace
+{
+
+bool canHaveDominions(const std::string& tag, const HoI4::Country& country)
+{
+	if (tag == "UCV")
+	{
+		return false;
+	}
+	if (country.getPrimaryCulture() == "alien" || country.getPrimaryCulture() == "undead")
+	{
+		return false;
+	}
+	if (country.getPuppetMaster())
+	{
+		return false;
+	}
+
+	return true;
+}
+
+} // namespace
+
+
+void HoI4::World::addDominionCoreStates(const std::shared_ptr<Country>& country)
+{
+	const auto& capital = country->getCapitalProvince();
+	if (!capital)
+	{
+		return;
+	}
+	const auto& ownerRegion = theRegions->getRegion(*capital);
+	if (!ownerRegion)
+	{
+		Log(LogLevel::Debug) << "Province " << *capital << " is not defined in Configurables/regions.txt";
+		return;
+	}
+
+	const auto& areas = country->getDominionAreas(theMapData, states->getStates(), states->getProvinceToStateIDMap());
+	for (const auto& area: areas)
+	{
+		const auto& areaStates = getAreaStates(area, country, areas, *ownerRegion);
+		if (areaStates.empty())
+		{
+			continue;
+		}
+
+		auto dominion = getDominion(country, area, *graphicsMapper, *names);
+
+		for (const auto& stateInArea: areaStates)
+		{
+			dominion->addCoreState(stateInArea);
+		}
+	}
+}
+
+
+void HoI4::World::giveCoreStatesToDominion(const std::string& dominionTag,
+	 const std::shared_ptr<Country>& dominion,
+	 const std::shared_ptr<Country>& overlord)
+{
+	auto& modifiableStates = states->getModifiableStates();
+	for (const auto& stateId: dominion->getCoreStates())
+	{
+		if (auto state = modifiableStates.find(stateId); state != modifiableStates.end())
+		{
+			state->second.addCores({dominionTag});
+			if (state->second.isImpassable())
+			{
+				state->second.removeCore(overlord->getTag());
+			}
+			state->second.setOwner(dominionTag);
+			dominion->addState(state->second);
+			overlord->removeState(state->second);
+		}
+	}
+}
+
+
 void HoI4::World::addDominions(Mappers::CountryMapper::Factory& countryMapperFactory)
 {
 	Log(LogLevel::Info) << "Adding dominions";
-	auto& modifiableStates = states->getModifiableStates();
 
 	for (auto& [tag, country]: landedCountries)
 	{
-		if (tag == "UCV")
+		if (canHaveDominions(tag, *country))
 		{
-			continue;
-		}
-		if (country->getPrimaryCulture() == "alien" || country->getPrimaryCulture() == "undead")
-		{
-			continue;
-		}
-		if (country->getPuppetMaster())
-		{
-			continue;
-		}
-		const auto& capital = country->getCapitalProvince();
-		if (!capital)
-		{
-			continue;
-		}
-		const auto& ownerRegion = theRegions->getRegion(*capital);
-		if (!ownerRegion)
-		{
-			Log(LogLevel::Debug) << "Province " << *capital << " is not defined in Configurables/regions.txt";
-			continue;
-		}
-
-		const auto& areas = country->getDominionAreas(theMapData, states->getStates(), states->getProvinceToStateIDMap());
-		for (const auto& area: areas)
-		{
-			const auto& areaStates = getAreaStates(area, country, areas, *ownerRegion);
-			if (areaStates.empty())
-			{
-				continue;
-			}
-
-			auto dominion = getDominion(country, area, *graphicsMapper, *names);
-
-			for (const auto& stateInArea: areaStates)
-			{
-				dominion->addCoreState(stateInArea);
-			}
+			addDominionCoreStates(country);
 		}
 	}
 
@@ -853,20 +895,7 @@ void HoI4::World::addDominions(Mappers::CountryMapper::Factory& countryMapperFac
 
 		overlord->addGeneratedDominion(dominion->getRegion(), dominionTag);
 
-		for (const auto& stateId: dominion->getCoreStates())
-		{
-			if (auto state = modifiableStates.find(stateId); state != modifiableStates.end())
-			{
-				state->second.addCores({dominionTag});
-				if (state->second.isImpassable())
-				{
-					state->second.removeCore(overlord->getTag());
-				}
-				state->second.setOwner(dominionTag);
-				dominion->addState(state->second);
-				overlord->removeState(state->second);
-			}
-		}
+		giveCoreStatesToDominion(dominionTag, dominion, overlord);
 
 		dominion->determineBestCapital(states->getStates());
 		overlord->addPuppet(dominion, *theRegions);

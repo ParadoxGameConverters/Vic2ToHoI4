@@ -259,6 +259,10 @@ class World: commonItems::parser
 		 Names& names);
 
 	bool dominionIsReleasable(const Country& dominion);
+	void addDominionCoreStates(const std::shared_ptr<Country>& country);
+	void giveCoreStatesToDominion(const std::string& dominionTag,
+		 const std::shared_ptr<Country>& dominion,
+		 const std::shared_ptr<Country>& overlord);
 
 	void recordUnbuiltCanals(const Vic2::World& sourceWorld);
 

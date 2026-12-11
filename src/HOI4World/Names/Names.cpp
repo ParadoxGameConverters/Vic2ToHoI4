@@ -163,59 +163,40 @@ void HoI4::Names::Factory::addNamesToMap(std::map<std::string, std::vector<std::
 }
 
 
+namespace
+{
+
+void warnIfTooFewNames(const std::map<std::string, std::vector<std::string>>& names,
+	 const std::string& culture,
+	 const size_t minimumNames,
+	 const std::string& warning)
+{
+	if (const auto cultureNames = names.find(culture);
+		 (cultureNames == names.end()) || (cultureNames->second.size() < minimumNames))
+	{
+		Log(LogLevel::Warning) << warning << culture;
+	}
+}
+
+} // namespace
+
+
 void HoI4::Names::Factory::checkForNames()
 {
-	for (const auto& [culture, maleNamesInCulture]: maleNames)
+	for (const auto& culture: maleNames | std::views::keys)
 	{
-		if (maleNamesInCulture.size() < 8)
-		{
-			Log(LogLevel::Warning) << "Too few male names for " << culture;
-		}
-		if (auto names = surnames.find(culture); (names == surnames.end()) || (names->second.size() < 3))
-		{
-			Log(LogLevel::Warning) << "Too few surnames for " << culture;
-		}
-		if (auto names = femaleNames.find(culture); (names == femaleNames.end()) || (names->second.size() < 2))
-		{
-			Log(LogLevel::Warning) << "Too few female names for " << culture;
-		}
+		warnIfTooFewNames(maleNames, culture, 8, "Too few male names for ");
+		warnIfTooFewNames(surnames, culture, 3, "Too few surnames for ");
+		warnIfTooFewNames(femaleNames, culture, 2, "Too few female names for ");
 		// female surnames being missing is a common and acceptable case
-		if (auto names = callsigns.find(culture); (names == callsigns.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No callsigns for " << culture;
-		}
-		if (auto names = carCompanyNames.find(culture); (names == carCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No car companies for " << culture;
-		}
-		if (auto names = weaponCompanyNames.find(culture); (names == weaponCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No weapon companies for " << culture;
-		}
-		if (auto names = aircraftCompanyNames.find(culture);
-			 (names == aircraftCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No aircraft companies for " << culture;
-		}
-		if (auto names = navalCompanyNames.find(culture); (names == navalCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No naval companies for " << culture;
-		}
-		if (auto names = industryCompanyNames.find(culture);
-			 (names == industryCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No industry companies for " << culture;
-		}
-		if (auto names = electronicCompanyNames.find(culture);
-			 (names == electronicCompanyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No electronic companies for " << culture;
-		}
-		if (auto names = intelligenceAgencyNames.find(culture);
-			 (names == intelligenceAgencyNames.end()) || names->second.empty())
-		{
-			Log(LogLevel::Warning) << "No intelligence agencies for " << culture;
-		}
+		warnIfTooFewNames(callsigns, culture, 1, "No callsigns for ");
+		warnIfTooFewNames(carCompanyNames, culture, 1, "No car companies for ");
+		warnIfTooFewNames(weaponCompanyNames, culture, 1, "No weapon companies for ");
+		warnIfTooFewNames(aircraftCompanyNames, culture, 1, "No aircraft companies for ");
+		warnIfTooFewNames(navalCompanyNames, culture, 1, "No naval companies for ");
+		warnIfTooFewNames(industryCompanyNames, culture, 1, "No industry companies for ");
+		warnIfTooFewNames(electronicCompanyNames, culture, 1, "No electronic companies for ");
+		warnIfTooFewNames(intelligenceAgencyNames, culture, 1, "No intelligence agencies for ");
 	}
 }
 

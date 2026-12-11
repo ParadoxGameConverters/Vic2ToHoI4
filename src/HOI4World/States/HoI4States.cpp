@@ -1053,6 +1053,35 @@ void HoI4::States::addGreatPowerVPs(const std::vector<std::shared_ptr<Country>>&
 }
 
 
+namespace
+{
+
+// the victory points for the capital of a country that is not a great power, by its place among those countries
+int getCapitalVictoryPoints(const size_t place, const size_t numCountries)
+{
+	if (place < 4)
+	{
+		return 30;
+	}
+	if (place < 8)
+	{
+		return 25;
+	}
+	if (place < 16)
+	{
+		return 20;
+	}
+	if (place < numCountries / 2)
+	{
+		return 15;
+	}
+
+	return 10;
+}
+
+} // namespace
+
+
 void HoI4::States::addCapitalVictoryPoints(const std::map<std::string, std::shared_ptr<Country>>& countries)
 {
 	std::vector<std::string> tags;
@@ -1067,65 +1096,16 @@ void HoI4::States::addCapitalVictoryPoints(const std::map<std::string, std::shar
 		return countries.at(a)->getStrengthOverTime(1.0) > countries.at(b)->getStrengthOverTime(1.0);
 	});
 
-	auto i = 0;
-	for (; i < 4 && i < tags.size(); i++)
+	for (size_t place = 0; place < tags.size(); place++)
 	{
-		auto country = countries.at(tags[i]);
+		auto country = countries.at(tags[place]);
 		if (country->isUnrecognizedNation())
 		{
 			continue;
 		}
 		if (auto capitalState = states.find(*country->getCapitalState()); capitalState != states.end())
 		{
-			capitalState->second.setVPValue(30);
-		}
-	}
-	for (; i < 8 && i < tags.size(); i++)
-	{
-		auto country = countries.at(tags[i]);
-		if (country->isUnrecognizedNation())
-		{
-			continue;
-		}
-		if (auto capitalState = states.find(*country->getCapitalState()); capitalState != states.end())
-		{
-			capitalState->second.setVPValue(25);
-		}
-	}
-	for (; i < 16 && i < tags.size(); i++)
-	{
-		auto country = countries.at(tags[i]);
-		if (country->isUnrecognizedNation())
-		{
-			continue;
-		}
-		if (auto capitalState = states.find(*country->getCapitalState()); capitalState != states.end())
-		{
-			capitalState->second.setVPValue(20);
-		}
-	}
-	for (; i < tags.size() / 2; i++)
-	{
-		auto country = countries.at(tags[i]);
-		if (country->isUnrecognizedNation())
-		{
-			continue;
-		}
-		if (auto capitalState = states.find(*country->getCapitalState()); capitalState != states.end())
-		{
-			capitalState->second.setVPValue(15);
-		}
-	}
-	for (; i < tags.size(); i++)
-	{
-		auto country = countries.at(tags[i]);
-		if (country->isUnrecognizedNation())
-		{
-			continue;
-		}
-		if (auto capitalState = states.find(*country->getCapitalState()); capitalState != states.end())
-		{
-			capitalState->second.setVPValue(10);
+			capitalState->second.setVPValue(getCapitalVictoryPoints(place, tags.size()));
 		}
 	}
 }

@@ -563,20 +563,26 @@ void HoI4::Country::convertLeaders(const Vic2::Country& sourceCountry,
 }
 
 
-void HoI4::Country::convertMonarchIdea(const Mappers::GraphicsMapper& graphicsMapper,
-	 Names& names,
-	 Localisation& hoi4Localisations,
-	 std::mt19937& femaleChanceGenerator)
+namespace
 {
-	if (!hasMonarchIdea())
-	{
-		return;
-	}
 
+struct MonarchName
+{
+	std::optional<std::string> firstName;
+	std::optional<std::string> surname;
+	bool female = false;
+};
+
+
+MonarchName getMonarchName(const std::string& primaryCulture,
+	 const std::optional<std::string>& lastDynasty,
+	 bool female,
+	 HoI4::Names& names,
+	 std::mt19937& generator)
+{
 	std::optional<std::string> firstName;
 	std::optional<std::string> surname = lastDynasty;
 
-	bool female = std::uniform_int_distribution{1, 20}(femaleChanceGenerator) == 20;
 	if (female)
 	{
 		firstName = names.getFemaleName(primaryCulture, generator);
@@ -623,32 +629,37 @@ void HoI4::Country::convertMonarchIdea(const Mappers::GraphicsMapper& graphicsMa
 		}
 	}
 
-	if (!firstName || !surname)
-	{
-		return;
-	}
+	return {firstName, surname, female};
+}
 
+
+void addMonarchLocalisations(const std::string& tag,
+	 const std::string& firstName,
+	 const std::string& surname,
+	 const bool female,
+	 HoI4::Localisation& hoi4Localisations)
+{
 	if (!female)
 	{
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "King " + *firstName + " " + *surname, "english");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rei " + *firstName + " " + *surname, "braz_por");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Roi " + *firstName + " " + *surname, "french");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "König " + *firstName + " " + *surname, "german");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Król " + *firstName + " " + *surname, "polish");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Король " + *firstName + " " + *surname, "russian");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rey " + *firstName + " " + *surname, "spanish");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", *firstName + " " + *surname + "王", "japanese");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "King " + firstName + " " + surname, "english");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rei " + firstName + " " + surname, "braz_por");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Roi " + firstName + " " + surname, "french");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "König " + firstName + " " + surname, "german");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Król " + firstName + " " + surname, "polish");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Король " + firstName + " " + surname, "russian");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rey " + firstName + " " + surname, "spanish");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", firstName + " " + surname + "王", "japanese");
 	}
 	else
 	{
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Queen " + *firstName + " " + *surname, "english");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rainha " + *firstName + " " + *surname, "braz_por");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Reine " + *firstName + " " + *surname, "french");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Königin " + *firstName + " " + *surname, "german");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Królowa " + *firstName + " " + *surname, "polish");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Королева " + *firstName + " " + *surname, "russian");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Reina " + *firstName + " " + *surname, "spanish");
-		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", *firstName + " " + *surname + "女王", "japanese");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Queen " + firstName + " " + surname, "english");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Rainha " + firstName + " " + surname, "braz_por");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Reine " + firstName + " " + surname, "french");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Königin " + firstName + " " + surname, "german");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Królowa " + firstName + " " + surname, "polish");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Королева " + firstName + " " + surname, "russian");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", "Reina " + firstName + " " + surname, "spanish");
+		hoi4Localisations.addIdeaLocalisation(tag + "_monarch", firstName + " " + surname + "女王", "japanese");
 	}
 
 	if (!female)
@@ -721,24 +732,54 @@ void HoI4::Country::convertMonarchIdea(const Mappers::GraphicsMapper& graphicsMa
 				  ".GetAdjective]人は団結し、帝国の遺産を誇りに思っています",
 			 "japanese");
 	}
+}
 
-	if (!female)
+
+std::optional<std::string> getMonarchPortrait(const Mappers::GraphicsMapper& graphicsMapper,
+	 const std::string& primaryCulture,
+	 const std::string& primaryCultureGroup,
+	 const bool female,
+	 std::mt19937& generator)
+{
+	const auto monarchPortraits = female ? graphicsMapper.getFemaleMonarchPortraits(primaryCulture, primaryCultureGroup)
+													 : graphicsMapper.getMaleMonarchPortraits(primaryCulture, primaryCultureGroup);
+	if (monarchPortraits.empty())
 	{
-		if (const auto monarchPortraits = graphicsMapper.getMaleMonarchPortraits(primaryCulture, primaryCultureGroup);
-			 !monarchPortraits.empty())
-		{
-			monarchIdeaTexture = monarchPortraits.at(
-				 std::uniform_int_distribution<int>{0, static_cast<int>(monarchPortraits.size() - 1)}(generator));
-		}
+		return std::nullopt;
 	}
-	else
+
+	return monarchPortraits.at(
+		 std::uniform_int_distribution<int>{0, static_cast<int>(monarchPortraits.size() - 1)}(generator));
+}
+
+} // namespace
+
+
+void HoI4::Country::convertMonarchIdea(const Mappers::GraphicsMapper& graphicsMapper,
+	 Names& names,
+	 Localisation& hoi4Localisations,
+	 std::mt19937& femaleChanceGenerator)
+{
+	if (!hasMonarchIdea())
 	{
-		if (const auto monarchPortraits = graphicsMapper.getFemaleMonarchPortraits(primaryCulture, primaryCultureGroup);
-			 !monarchPortraits.empty())
-		{
-			monarchIdeaTexture = monarchPortraits.at(
-				 std::uniform_int_distribution<int>{0, static_cast<int>(monarchPortraits.size() - 1)}(generator));
-		}
+		return;
+	}
+
+	const bool possiblyFemale = std::uniform_int_distribution{1, 20}(femaleChanceGenerator) == 20;
+	const auto [firstName, surname, female] =
+		 getMonarchName(primaryCulture, lastDynasty, possiblyFemale, names, generator);
+	if (!firstName || !surname)
+	{
+		return;
+	}
+
+	addMonarchLocalisations(tag, *firstName, *surname, female, hoi4Localisations);
+
+	if (const auto monarchPortrait =
+			  getMonarchPortrait(graphicsMapper, primaryCulture, primaryCultureGroup, female, generator);
+		 monarchPortrait)
+	{
+		monarchIdeaTexture = *monarchPortrait;
 	}
 
 	ideas.emplace(tag + "_monarch");
