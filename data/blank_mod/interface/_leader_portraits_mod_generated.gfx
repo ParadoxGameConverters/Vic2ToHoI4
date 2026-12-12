@@ -9196,7 +9196,7 @@ spriteTypes = {
 
 	spriteType = {
 		name = GFX_portrait_CAM_norodom_sihanouk_small
-		texturefile = "gfx/interface/ideas/idea_CAM_norodom_sihanouk.dds"
+		texturefile = "gfx/interface/ideas/idea_CAM_norodom_sihanouk_2.dds"
 	}
 
 	spriteType = {
