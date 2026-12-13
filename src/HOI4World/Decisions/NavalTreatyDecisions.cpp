@@ -1,5 +1,6 @@
 #include "src/HOI4World/Decisions/NavalTreatyDecisions.h"
 #include <map>
+#include <regex>
 #include <sstream>
 
 
@@ -23,6 +24,38 @@ bool updateAbandonTreatyDemocratic(HoI4::decision& decision,
 	newVisible += "\t\t\t}\n";
 	newVisible += "\t\t}";
 	decision.setVisible(newVisible);
+
+	return true;
+}
+
+
+bool updateCheatOnTreatyDemocratic(HoI4::decision& decision,
+	 const std::set<std::string>& majorIdeologies,
+	 const std::vector<std::string>& /*strongestGpNavies*/)
+{
+	if (majorIdeologies.contains("democratic"))
+	{
+		return false;
+	}
+
+	decision.setVisible(
+		 std::regex_replace(decision.getVisible(), std::regex("[ \\t]*has_government = democratic\\s*?\\n"), ""));
+
+	return true;
+}
+
+
+bool updateExposeFromTreatyViolation(HoI4::decision& decision,
+	 const std::set<std::string>& majorIdeologies,
+	 const std::vector<std::string>& /*strongestGpNavies*/)
+{
+	if (majorIdeologies.contains("democratic"))
+	{
+		return false;
+	}
+
+	decision.setCompleteEffect(
+		 std::regex_replace(decision.getCompleteEffect(), std::regex("[ \\t]*has_government = democratic\\s*?\\n"), ""));
 
 	return true;
 }
@@ -443,6 +476,8 @@ using DecisionUpdater = bool (*)(HoI4::decision&, const std::set<std::string>&, 
 // the functions that update the decisions, by the names of the decisions. They return whether they changed anything.
 const std::map<std::string, DecisionUpdater> decisionUpdaters = {
 	 {"MTG_abandon_treaty_democratic", updateAbandonTreatyDemocratic},
+	 {"MTG_cheat_on_treaty_democratic", updateCheatOnTreatyDemocratic},
+	 {"MTG_expose_FROM_treaty_violation", updateExposeFromTreatyViolation},
 	 {"MTG_abandon_treaty_fascist", updateAbandonTreatyFascist},
 	 {"MTG_cheat_on_treaty", updateCheatOnTreaty},
 	 {"MTG_invite_FROM_to_treaty", updateInviteFromToTreaty},
