@@ -27,7 +27,7 @@ link = { culture = finnish logo = GFX_intelligence_agency_logo_fin }
 link = { culture = danish logo = GFX_intelligence_agency_logo_DEN_sipo }
 link = { culture = icelandic logo = GFX_intelligence_agency_logo_ICE_logreglan }
 link = { culture = bulgarian logo = GFX_intelligence_agency_logo_bul }
-link = { culture = amhara logo = GFX_agency_logo_eth_fetno_derash }
+link = { culture = amhara logo = GFX_intelligence_agency_logo_eth_fetno_derash }
 link = { culture = swiss logo = GFX_intelligence_agency_logo_SWI_swi_buero_ha }
 link = { culture = hungarian logo = GFX_intelligence_agency_logo_HUN_IH }
 link = { culture = south_german logo = GFX_intelligence_agency_logo_AUS_evidenzbureau }

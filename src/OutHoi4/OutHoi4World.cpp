@@ -5,6 +5,7 @@
 #include "src/OutHoi4/Countries/OutUnionCountry.h"
 #include "src/OutHoi4/CountryCategories/OutCountryCategories.h"
 #include "src/OutHoi4/Decisions/OutDecisions.h"
+#include "src/OutHoi4/Doctrines/OutIdeologicalSubdoctrines.h"
 #include "src/OutHoi4/Events/OutEvents.h"
 #include "src/OutHoi4/Factions/OutFactionGoals.h"
 #include "src/OutHoi4/Factions/OutFactionRuleGroups.h"
@@ -13,6 +14,7 @@
 #include "src/OutHoi4/GameRules/OutGameRules.h"
 #include "src/OutHoi4/Ideas/OutIdeas.h"
 #include "src/OutHoi4/Ideologies/OutIdeologies.h"
+#include "src/OutHoi4/Ideologies/OutIdeologyTokens.h"
 #include "src/OutHoi4/IntelligenceAgencies/OutIntelligenceAgencies.h"
 #include "src/OutHoi4/Interface/OutMonarchsInterface.h"
 #include "src/OutHoi4/Landmarks/OutLandmarkBuildings.h"
@@ -237,6 +239,7 @@ void HoI4::OutputWorld(const World& world,
 	outputEvents(world.getEvents(), outputName);
 	outputOnActions(world.getOnActions(), world.getMajorIdeologies(), outputName);
 	outputIdeologies(world.getIdeologies(), outputName);
+	OutputIdeologyTokens(outputName, world.getMajorIdeologies(), theConfiguration.getHoI4Path());
 	outputLeaderTraits(world.getIdeologicalLeaderTraits(), world.getMajorIdeologies(), outputName);
 	outputGenericAdvisors(world.getActiveIdeologicalAdvisors(), outputName);
 	outIdeas(world.getTheIdeas(), world.getMajorIdeologies(), world.getCountries(), outputName);
@@ -259,6 +262,7 @@ void HoI4::OutputWorld(const World& world,
 	OutputCostModifiers(outputName, world.getMajorIdeologies(), world.GetIdeologicalCostModifiers());
 	OutputAiPeace(outputName, world.getMajorIdeologies(), world.GetIdeologicalAiPeace(), world.GetDynamicAiPeace());
 	OutputUnitMedals(outputName, world.getMajorIdeologies(), world.GetUnitMedals());
+	OutputIdeologicalSubdoctrines(outputName, world.getMajorIdeologies(), world.GetIdeologicalSubdoctrines());
 	outputAdjacencyRules(outputName, world.getAdjacencyRules());
 	outputFactionGoals("output" / outputName, world.getIdeologicalFactionGoals(), world.getManifestsVariables());
 	outputFactionRules("output" / outputName, world.getIdeologicalFactionRules());

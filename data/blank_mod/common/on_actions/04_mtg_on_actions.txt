@@ -112,6 +112,13 @@ on_actions = {
 		}
 	}
 
+	# Self-heals the signatory list once a week, which also backfills saves made before the list existed.
+	on_weekly = {
+		effect = {
+			MTG_naval_treaty_sync_ui_membership_effect = yes
+		}
+	}
+
 	on_startup = {
 		effect = {
 		}

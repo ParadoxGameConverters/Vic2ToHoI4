@@ -218,6 +218,7 @@ set(HOI4WORLD_COUNTRY_CATEGORIES_SOURCES ${HOI4WORLD_COUNTRY_CATEGORIES_SOURCES}
 set(HOI4WORLD_COUNTRY_CATEGORIES_SOURCES ${HOI4WORLD_COUNTRY_CATEGORIES_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/CountryCategories/CountryGrammarFactory.cpp")
 file(GLOB HOI4WORLD_DECISIONS_SOURCES "${PROJECT_SOURCE_DIR}/src/HOI4World/Decisions/*.cpp")
 file(GLOB HOI4WORLD_DIPLOMACY_SOURCES "${PROJECT_SOURCE_DIR}/src/HOI4World/Diplomacy/*.cpp")
+set(HOI4WORLD_DOCTRINES_SOURCES ${HOI4WORLD_DOCTRINES_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Doctrines/IdeologicalSubdoctrines.cpp")
 set(HOI4WORLD_EVENTS_SOURCES ${HOI4WORLD_EVENTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Events/CapitulationEvents.cpp")
 set(HOI4WORLD_EVENTS_SOURCES ${HOI4WORLD_EVENTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Events/Event.cpp")
 set(HOI4WORLD_EVENTS_SOURCES ${HOI4WORLD_EVENTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Events/EventHelpers.cpp")
@@ -420,6 +421,7 @@ set(OUTHOI4_COUNTRY_CATEGORIES_SOURCES ${OUTHOI4_COUNTRY_CATEGORIES_SOURCES} "${
 set(OUTHOI4_COUNTRY_CATEGORIES_SOURCES ${OUTHOI4_COUNTRY_CATEGORIES_SOURCES} "${PROJECT_SOURCE_DIR}/src/OutHoi4/CountryCategories/OutCountryCategory.cpp")
 file(GLOB OUTHOI4_DECISIONS_SOURCES "${PROJECT_SOURCE_DIR}/src/OutHoi4/Decisions/*.cpp")
 file(GLOB OUTHOI4_DIPLOMACY_SOURCES "${PROJECT_SOURCE_DIR}/src/OutHoi4/Diplomacy/*.cpp")
+set(OUTHOI4_DOCTRINES_SOURCES ${OUTHOI4_DOCTRINES_SOURCES} "${PROJECT_SOURCE_DIR}/src/OutHoi4/Doctrines/OutIdeologicalSubdoctrines.cpp")
 file(GLOB OUTHOI4_EVENTS_SOURCES "${PROJECT_SOURCE_DIR}/src/OutHoi4/Events/*.cpp")
 set(OUTHOI4_FACTIONS_SOURCES ${OUTHOI4_FACTIONS_SOURCES} "${PROJECT_SOURCE_DIR}/src/OutHoi4/Factions/OutFactionGoal.cpp")
 set(OUTHOI4_FACTIONS_SOURCES ${OUTHOI4_FACTIONS_SOURCES} "${PROJECT_SOURCE_DIR}/src/OutHoi4/Factions/OutFactionGoals.cpp")
@@ -485,6 +487,7 @@ list(APPEND ALL_HOI4_FILES
 	${OUTHOI4_DECISIONS_SOURCES}
 	${OUTHOI4_AI_STRATEGY_SOURCES}
 	${OUTHOI4_DIPLOMACY_SOURCES}
+	${OUTHOI4_DOCTRINES_SOURCES}
 	${OUTHOI4_EVENTS_SOURCES}
 	${OUTHOI4_FACTIONS_SOURCES}
 	${OUTHOI4_GAME_RULES_SOURCES}
@@ -564,6 +567,7 @@ list(APPEND ALL_HOI4_FILES
 	${HOI4WORLD_COUNTRY_CATEGORIES_SOURCES}
 	${HOI4WORLD_DECISIONS_SOURCES}
 	${HOI4WORLD_DIPLOMACY_SOURCES}
+	${HOI4WORLD_DOCTRINES_SOURCES}
 	${HOI4WORLD_EVENTS_SOURCES}
 	${HOI4WORLD_FACTIONS_SOURCES}
 	${HOI4WORLD_FOCUS_TREES_SOURCES}
@@ -692,6 +696,7 @@ if (NOT RUN_CLANG_TIDY)
 	configure_file("${DATA_FILE_DIR}/configurables/ideological_faction_rules.txt" "${CONVERTER_OUTPUT_DIRECTORY}/Configurables/ideological_faction_rules.txt" COPYONLY)
 	configure_file("${DATA_FILE_DIR}/configurables/ideological_faction_templates.txt" "${CONVERTER_OUTPUT_DIRECTORY}/Configurables/ideological_faction_templates.txt" COPYONLY)
 	configure_file("${DATA_FILE_DIR}/configurables/ideological_unit_medals.txt" "${CONVERTER_OUTPUT_DIRECTORY}/Configurables/ideological_unit_medals.txt" COPYONLY)
+	configure_file("${DATA_FILE_DIR}/configurables/ideological_subdoctrines.txt" "${CONVERTER_OUTPUT_DIRECTORY}/Configurables/ideological_subdoctrines.txt" COPYONLY)
 	configure_file("${DATA_FILE_DIR}/configurables/ideologicalDecisions.txt" "${CONVERTER_OUTPUT_DIRECTORY}/Configurables/ideologicalDecisions.txt" COPYONLY)
 	configure_file("${DATA_FILE_DIR}/configurables/IdeologyMappings.txt" "${CONVERTER_OUTPUT_DIRECTORY}/Configurables/IdeologyMappings.txt" COPYONLY)
 	configure_file("${DATA_FILE_DIR}/configurables/ImportCharacters.txt" "${CONVERTER_OUTPUT_DIRECTORY}/Configurables/ImportCharacters.txt" COPYONLY)
@@ -760,6 +765,7 @@ set(HOI4WORLD_DECISIONS_TESTS_SOURCES ${HOI4WORLD_DECISIONS_TESTS_SOURCES} "${PR
 set(HOI4WORLD_DECISIONS_TESTS_SOURCES ${HOI4WORLD_DECISIONS_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Decisions/IdeologicalDecisionsTests.cpp")
 set(HOI4WORLD_DIPLOMACY_TESTS_SOURCES ${HOI4WORLD_DIPLOMACY_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Diplomacy/Hoi4RelationsTests.cpp")
 set(HOI4WORLD_DIPLOMACY_TESTS_SOURCES ${HOI4WORLD_DIPLOMACY_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Diplomacy/Hoi4WarTests.cpp")
+set(HOI4WORLD_DOCTRINES_TESTS_SOURCES ${HOI4WORLD_DOCTRINES_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Doctrines/IdeologicalSubdoctrinesTests.cpp")
 set(HOI4WORLD_EVENTS_TESTS_SOURCES ${HOI4WORLD_EVENTS_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Events/EventOptionTests.cpp")
 set(HOI4WORLD_EVENTS_TESTS_SOURCES ${HOI4WORLD_EVENTS_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Events/EventsFileTests.cpp")
 set(HOI4WORLD_EVENTS_TESTS_SOURCES ${HOI4WORLD_EVENTS_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Events/EventTests.cpp")
@@ -779,6 +785,7 @@ set(HOI4WORLD_IDEAS_TESTS_SOURCES ${HOI4WORLD_IDEAS_TESTS_SOURCES} "${PROJECT_SO
 set(HOI4WORLD_IDEOLOGIES_TESTS_SOURCES ${HOI4WORLD_IDEOLOGIES_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Ideologies/IdeologyFileTests.cpp")
 set(HOI4WORLD_IDEOLOGIES_TESTS_SOURCES ${HOI4WORLD_IDEOLOGIES_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Ideologies/IdeologyItemsTests.cpp")
 set(HOI4WORLD_IDEOLOGIES_TESTS_SOURCES ${HOI4WORLD_IDEOLOGIES_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Ideologies/IdeologyTests.cpp")
+set(HOI4WORLD_IDEOLOGIES_TESTS_SOURCES ${HOI4WORLD_IDEOLOGIES_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Ideologies/IdeologyTokensTests.cpp")
 set(HOI4WORLD_INTELLIGENCE_AGENCIES_TESTS_SOURCES ${HOI4WORLD_INTELLIGENCE_AGENCIES_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/IntelligenceAgencies/IntelligenceAgencyLogoMappingTests.cpp")
 set(HOI4WORLD_INTELLIGENCE_AGENCIES_TESTS_SOURCES ${HOI4WORLD_INTELLIGENCE_AGENCIES_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/IntelligenceAgencies/IntelligenceAgencyLogosTests.cpp")
 set(HOI4WORLD_LANDMARKS_TESTS_SOURCES ${HOI4WORLD_LANDMARKS_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/Landmarks/LandmarkBuildingsTests.cpp")
@@ -987,6 +994,7 @@ add_executable(
 	${HOI4WORLD_COUNTRY_CATEGORIES_TESTS_SOURCES}
 	${HOI4WORLD_DECISIONS_TESTS_SOURCES}
 	${HOI4WORLD_DIPLOMACY_TESTS_SOURCES}
+	${HOI4WORLD_DOCTRINES_TESTS_SOURCES}
 	${HOI4WORLD_EVENTS_TESTS_SOURCES}
 	${HOI4WORLD_FACTIONS_TESTS_SOURCES}
 	${HOI4WORLD_FOCUS_TREES_TESTS_SOURCES}
@@ -1078,6 +1086,7 @@ configure_file("data/test_files/Collections/ideological_collections.txt" "${TEST
 configure_file("data/test_files/Configurables/ideological_ai_peace.txt" "${TEST_OUTPUT_DIRECTORY}/Configurables/ideological_ai_peace.txt" COPYONLY)
 configure_file("data/test_files/Configurables/ideological_cost_modifiers.txt" "${TEST_OUTPUT_DIRECTORY}/Configurables/ideological_cost_modifiers.txt" COPYONLY)
 configure_file("data/test_files/Configurables/ideological_unit_medals.txt" "${TEST_OUTPUT_DIRECTORY}/Configurables/ideological_unit_medals.txt" COPYONLY)
+configure_file("data/test_files/Configurables/ideological_subdoctrines.txt" "${TEST_OUTPUT_DIRECTORY}/Configurables/ideological_subdoctrines.txt" COPYONLY)
 configure_file("data/test_files/Countries/blankCommonCountryData.txt" "${TEST_OUTPUT_DIRECTORY}/common/countries/blankCommonCountryData.txt" COPYONLY)
 configure_file("data/test_files/Countries/BlankTechnologyFile.txt" "${TEST_OUTPUT_DIRECTORY}/countries/blank/inventions/BlankTechnologyFile.txt" COPYONLY)
 configure_file("data/test_files/Countries/BlankTraitsFile.txt" "${TEST_OUTPUT_DIRECTORY}/countries/blank/common/traits.txt" COPYONLY)
@@ -1103,6 +1112,8 @@ configure_file("data/test_files/Factions/ideological_faction_templates.txt" "${T
 configure_file("data/test_files/HoI4Files/Characters/ImportCharacters.txt" "${TEST_OUTPUT_DIRECTORY}/Configurables/ImportCharacters.txt" COPYONLY)
 configure_file("data/test_files/HoI4Files/CountryCategories/CountryGrammar.txt" "${TEST_OUTPUT_DIRECTORY}/Configurables/CountryGrammar.txt" COPYONLY)
 configure_file("data/test_files/HoI4Files/OnActions/ImportOnActions.txt" "${TEST_OUTPUT_DIRECTORY}/Configurables/ImportOnActions.txt" COPYONLY)
+configure_file("data/test_files/Ideologies/hoi4_folder/common/synchronized_dynamic_tokens/tokens.txt" "${TEST_OUTPUT_DIRECTORY}/Ideologies/hoi4_folder/common/synchronized_dynamic_tokens/tokens.txt" COPYONLY)
+configure_file("data/test_files/Ideologies/hoi4_folder/common/synchronized_dynamic_tokens/more_tokens.txt" "${TEST_OUTPUT_DIRECTORY}/Ideologies/hoi4_folder/common/synchronized_dynamic_tokens/more_tokens.txt" COPYONLY)
 configure_file("data/test_files/hoi4" "${TEST_OUTPUT_DIRECTORY}/HoI4Linux/hoi4" COPYONLY)
 configure_file("data/test_files/hoi4.exe" "${TEST_OUTPUT_DIRECTORY}/HoI4Windows/hoi4.exe" COPYONLY)
 configure_file("data/test_files/IntelligenceAgencyLogos.txt" "${TEST_OUTPUT_DIRECTORY}/Configurables/IntelligenceAgencyLogos.txt" COPYONLY)
@@ -1301,6 +1312,7 @@ add_library(run_clang_tidy
 	${HOI4WORLD_COUNTRY_CATEGORIES_SOURCES}
 	${HOI4WORLD_DECISIONS_SOURCES}
 	${HOI4WORLD_DIPLOMACY_SOURCES}
+	${HOI4WORLD_DOCTRINES_SOURCES}
 	${HOI4WORLD_EVENTS_SOURCES}
 	${HOI4WORLD_FACTIONS_SOURCES}
 	${HOI4WORLD_FOCUS_TREES_SOURCES}
@@ -1372,6 +1384,7 @@ add_library(run_clang_tidy
 	${OUTHOI4_AI_STRATEGY_SOURCES}
 	${OUTHOI4_COLLECTIONS_SOURCES}
 	${OUTHOI4_DIPLOMACY_SOURCES}
+	${OUTHOI4_DOCTRINES_SOURCES}
 	${OUTHOI4_EVENTS_SOURCES}
 	${OUTHOI4_FACTIONS_SOURCES}
 	${OUTHOI4_GAME_RULES_SOURCES}
@@ -1408,6 +1421,7 @@ add_library(run_clang_tidy
 	${HOI4WORLD_COUNTRY_CATEGORIES_TESTS_SOURCES}
 	${HOI4WORLD_DECISIONS_TESTS_SOURCES}
 	${HOI4WORLD_DIPLOMACY_TESTS_SOURCES}
+	${HOI4WORLD_DOCTRINES_TESTS_SOURCES}
 	${HOI4WORLD_EVENTS_TESTS_SOURCES}
 	${HOI4WORLD_FOCUS_TREES_TESTS_SOURCES}
 	${HOI4WORLD_GAME_RULES_TESTS_SOURCES}

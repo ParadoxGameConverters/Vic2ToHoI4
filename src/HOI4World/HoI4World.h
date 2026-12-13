@@ -134,6 +134,10 @@ class World: commonItems::parser
 		return ideological_ai_peace_;
 	}
 	[[nodiscard]] const std::map<std::string, std::string>& GetUnitMedals() const { return ideological_unit_medals_; }
+	[[nodiscard]] const std::map<std::string, std::string>& GetIdeologicalSubdoctrines() const
+	{
+		return ideological_subdoctrines_;
+	}
 
 	[[nodiscard]] const std::vector<std::string>& GetDynamicAiPeace() const { return dynamic_ai_peace_; }
 	[[nodiscard]] const auto& getAdjacencyRules() const { return adjacencyRules->getRules(); }
@@ -343,6 +347,7 @@ class World: commonItems::parser
 	std::map<std::string, std::string> ideological_cost_modifiers_;
 	std::map<std::string, std::string> ideological_ai_peace_;
 	std::map<std::string, std::string> ideological_unit_medals_;
+	std::map<std::string, std::string> ideological_subdoctrines_;
 
 	std::vector<std::string> dynamic_ai_peace_;
 };

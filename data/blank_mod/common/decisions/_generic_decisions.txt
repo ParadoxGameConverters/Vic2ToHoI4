@@ -282,8 +282,9 @@ propaganda_efforts = {
 				has_war_support < 0.3
 			}
 			modifier = {
-				add = 201 #ie; consider prio idea
+				add = 40
 				has_war = yes
+				has_war_support < 0.5
 				has_casualties_war_support < -0.25
 			}
 			modifier = {
@@ -341,7 +342,7 @@ propaganda_efforts = {
 		ai_will_do = {
 			base = 0
 			modifier = {
-				add = 201 #ie; consider prio idea
+				add = 100
 				has_war = yes
 				has_convoys_war_support < -0.29
 			}
@@ -411,7 +412,7 @@ propaganda_efforts = {
 				has_war_support < 0.35
 			}
 			modifier = {
-				add = 201 #ie; consider prio idea
+				add = 40
 				has_war = yes
 				has_bombing_war_support < -0.20
 			}
@@ -451,8 +452,17 @@ propaganda_efforts = {
 		ai_will_do = {
 			base = 0
 			modifier = {
-				add = 201
-				has_war_support < 0.6
+				add = 100
+				OR = {
+					AND = {
+						has_war_support > 0.45
+						has_war_support < 0.5
+					}
+					AND = {
+						has_war_support > 0.55
+						has_war_support < 0.6
+					}
+				}
 			}
 		}
 	}
@@ -492,12 +502,12 @@ propaganda_efforts = {
 		ai_will_do = {
 			base = 0
 			modifier = {
-				add = 201
+				add = 100
 				has_war_support < 0.6
 			}
 		}
 	}
-	
+
 }
 
 operations = {
@@ -1198,7 +1208,6 @@ operations = {
 				}
 				set_country_flag = blew_up_suez
 				set_global_flag = SUEZ_CANAL_BLOCKED
-				country_event = { id = wtt_news.40 hours = 6}
 			}
 		}
 		ai_will_do = {
@@ -1293,7 +1302,6 @@ operations = {
 				}
 				set_country_flag = blew_up_panama
 				set_global_flag = PANAMA_CANAL_BLOCKED
-				country_event = { id = wtt_news.41 hours = 6}
 			}
 		}
 		ai_will_do = {
@@ -1347,7 +1355,6 @@ special_projects = {
 				}
 				set_country_flag = rebuilt_suez
 				clr_global_flag = SUEZ_CANAL_BLOCKED
-				country_event = { id = wtt_news.42 hours = 6}
 			}
 		}
 
@@ -1404,7 +1411,6 @@ special_projects = {
 				}
 				set_country_flag = rebuilt_panama
 				clr_global_flag = PANAMA_CANAL_BLOCKED
-				country_event = { id = wtt_news.43 hours = 6 }
 			}
 		}
 		ai_will_do = {

@@ -1046,14 +1046,14 @@ std::string HoI4::Events::getIdeologicalPicture(const std::string& ideology)
 	}
 	if (ideology == "radical")
 	{
-		return "GFX_report_event_gathering_protests";
+		return "GFX_report_event_gathering_protest";
 	}
 	if (ideology == "absolutist")
 	{
 		return "GFX_report_event_generic_factory";
 	}
 
-	return "GFX_report_event_gathering_protests";
+	return "GFX_report_event_gathering_protest";
 }
 
 
