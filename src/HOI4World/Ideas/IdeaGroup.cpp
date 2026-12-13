@@ -1,6 +1,7 @@
 #include "src/HOI4World/Ideas/IdeaGroup.h"
 #include "external/common_items/CommonRegexes.h"
 #include "external/common_items/ParserHelpers.h"
+#include <sstream>
 
 
 
@@ -25,6 +26,27 @@ HoI4::IdeaGroup::IdeaGroup(std::string ideaGroupName, std::istream& theStream): 
 
 	parseStream(theStream);
 	clearRegisteredKeywords();
+}
+
+
+HoI4::IdeaGroup HoI4::IdeaGroup::getHiddenIdeas() const
+{
+	std::stringstream hiddenIdeas;
+	hiddenIdeas << "= {\n";
+	for (const auto& idea: ideas)
+	{
+		hiddenIdeas << idea.getName() << " = {\n";
+		if (!idea.getLedger().empty())
+		{
+			hiddenIdeas << "\tledger = " << idea.getLedger() << "\n";
+		}
+		hiddenIdeas << "\tallowed = { always = no }\n";
+		hiddenIdeas << "\tvisible = { always = no }\n";
+		hiddenIdeas << "}\n";
+	}
+	hiddenIdeas << "}";
+
+	return IdeaGroup(name, hiddenIdeas);
 }
 
 

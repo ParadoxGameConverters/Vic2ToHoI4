@@ -21,6 +21,9 @@ class IdeaGroup: commonItems::parser
 	[[nodiscard]] std::string getName() const { return name; }
 	[[nodiscard]] std::optional<Idea> getIdea(const std::string& ideaName) const;
 	[[nodiscard]] auto getIdeas() const { return ideas; }
+	// The ideas of the group as ideas that no country can see or take. They keep references to the ideas valid when the
+	// ideas themselves are not in the game.
+	[[nodiscard]] IdeaGroup getHiddenIdeas() const;
 
 	void replaceIdea(const Idea& newIdea);
 

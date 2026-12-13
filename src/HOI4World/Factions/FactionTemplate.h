@@ -26,6 +26,7 @@ class FactionTemplate: commonItems::parser
 	[[nodiscard]] const auto& getGoals() const { return goals; }
 	[[nodiscard]] const auto& getRules() const { return rules; }
 
+	void setManifest(const std::string& value) { manifest = value; }
 	void setVisible(const std::string& value) { visible = value; }
 	void setAvailable(const std::string& value) { available = value; }
 	void addGoal(const std::string& goal) { goals.push_back(goal); }

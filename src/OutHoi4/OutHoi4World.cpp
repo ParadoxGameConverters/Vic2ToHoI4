@@ -1,6 +1,7 @@
 #include "src/OutHoi4/OutHoi4World.h"
 #include "external/common_items/Log.h"
 #include "external/common_items/OSCompatibilityLayer.h"
+#include "src/HOI4World/MissingIdeologyModifiers.h"
 #include "src/OutHoi4/Collections/OutCollections.h"
 #include "src/OutHoi4/Countries/OutUnionCountry.h"
 #include "src/OutHoi4/CountryCategories/OutCountryCategories.h"
@@ -28,6 +29,7 @@
 #include "src/OutHoi4/OccupationLaws/OutOccupationLaws.h"
 #include "src/OutHoi4/Operations/OutOperations.h"
 #include "src/OutHoi4/OperativeNames/OutOperativeNames.h"
+#include "src/OutHoi4/OutEquipmentIcons.h"
 #include "src/OutHoi4/OutFocusTree.h"
 #include "src/OutHoi4/OutHoi4Country.h"
 #include "src/OutHoi4/OutLocalisation.h"
@@ -257,6 +259,17 @@ void HoI4::OutputWorld(const World& world,
 	outputScorers(world.getScorers(), theConfiguration);
 	outCountryCategories(world.getCountryCategories(), outputName);
 	outputSounds(outputName, world.getSoundEffects());
+
+	std::set<std::string> tags;
+	for (const auto& [tag, country]: world.getCountries())
+	{
+		if (country->getCapitalState())
+		{
+			tags.insert(tag);
+		}
+	}
+	outputEquipmentIcons(theConfiguration.getHoI4Path(), tags, outputName);
+
 	outMonarchInterface(outputName, world.getCountries());
 	copyAdjustedFocusFiles(outputName, world.getAdjustedFocusBranches());
 	OutputCostModifiers(outputName, world.getMajorIdeologies(), world.GetIdeologicalCostModifiers());
@@ -538,6 +551,15 @@ void HoI4::outputLeaderTraits(const std::map<std::string, std::vector<std::strin
 		throw std::runtime_error("Could not create " + file.string());
 	}
 
+	std::set<std::string> missingIdeologies;
+	for (const auto& ideology: ideologicalLeaderTraits | std::views::keys)
+	{
+		if (!majorIdeologies.contains(ideology))
+		{
+			missingIdeologies.insert(ideology);
+		}
+	}
+
 	traitsFile << "leader_traits = {\n";
 	for (const auto& majorIdeology: majorIdeologies)
 	{
@@ -547,7 +569,7 @@ void HoI4::outputLeaderTraits(const std::map<std::string, std::vector<std::strin
 			for (const auto& trait: ideologyTraits->second)
 			{
 				traitsFile << "\t";
-				traitsFile << trait;
+				traitsFile << removeIdeologyModifiers(trait, missingIdeologies);
 			}
 		}
 	}
