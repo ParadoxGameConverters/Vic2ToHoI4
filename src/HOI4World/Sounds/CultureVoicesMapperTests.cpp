@@ -48,3 +48,25 @@ TEST(HoI4World_Sounds_CultureVoicesMapper, VoicesOfSeveralLinksAreCombinedWithou
 
 	EXPECT_THAT(mapper.getVoices("south_german", ""), testing::ElementsAre("AUS", "GER", "HOL"));
 }
+
+
+TEST(HoI4World_Sounds_CultureVoicesMapper, VoicesOfSeveralCultureGroupLinksAreCombinedWithoutDuplicates)
+{
+	const HoI4::CultureVoicesMapper mapper({
+		 HoI4::CultureVoicesLink{.voices = {"AUS", "GER"}, .cultureGroups = {"germanic"}},
+		 HoI4::CultureVoicesLink{.voices = {"GER", "HOL"}, .cultureGroups = {"germanic"}},
+	});
+
+	EXPECT_THAT(mapper.getVoices("unmatched_culture", "germanic"), testing::ElementsAre("AUS", "GER", "HOL"));
+}
+
+
+TEST(HoI4World_Sounds_CultureVoicesMapper, CulturesOfLinksWithoutVoicesFallBackToTheirCultureGroup)
+{
+	const HoI4::CultureVoicesMapper mapper({
+		 HoI4::CultureVoicesLink{.voices = {}, .cultures = {"south_german"}},
+		 HoI4::CultureVoicesLink{.voices = {"GER"}, .cultureGroups = {"germanic"}},
+	});
+
+	EXPECT_THAT(mapper.getVoices("south_german", "germanic"), testing::ElementsAre("GER"));
+}

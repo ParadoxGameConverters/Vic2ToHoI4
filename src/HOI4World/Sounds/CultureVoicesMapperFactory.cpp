@@ -1,6 +1,5 @@
 #include "src/HOI4World/Sounds/CultureVoicesMapperFactory.h"
 #include "external/common_items/ParserHelpers.h"
-#include <utility>
 
 
 
@@ -35,5 +34,5 @@ std::unique_ptr<HoI4::CultureVoicesMapper> HoI4::CultureVoicesMapper::Factory::g
 	links.clear();
 	parseFile(std::filesystem::path("Configurables/Sounds/CultureToVoiceMappings.txt"));
 
-	return std::make_unique<CultureVoicesMapper>(std::exchange(links, {}));
+	return std::make_unique<CultureVoicesMapper>(links);
 }
