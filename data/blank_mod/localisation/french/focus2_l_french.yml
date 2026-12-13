@@ -35,7 +35,7 @@
  ResourceFac:0 "Améliorer les usines de ressources"
  ColonialArmy:0 "Établir l'armée coloniale"
  Protectorate:0 "Établir le protectorat [$TARGET.GetAuEnANP] [$TARGET.GetName]"
- TradeEmpire:0 "Financer la Société [$TARGET.GetAdjFS] du commerce colonial"
+ TradeEmpire:0 "Financer la Société [Root.GetAdjFS] du commerce colonial"
  IndHome:0 "Fonds d'amélioration industrielle"
  NationalHwy:0 "Autoroute nationale"
  NatCollege:0 "Établir une université nationale"
