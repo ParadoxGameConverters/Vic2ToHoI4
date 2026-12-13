@@ -100,3 +100,6 @@
  build_panama_canal:0 "Baue den Panamakanal"
  build_panama_canal_desc:0 "Unsere Ingenieure haben vorgeschlagen, einen Kanal über den Isthmus von Panama zu bauen. Dies würde es unseren Schiffen ermöglichen, eine direktere Route zwischen Atlantik und Pazifik zu nehmen, solange wir das Territorium kontrollieren, das sie durchquert."
  canal_unbuilt_tt:0 "Dieser Kanal ist bisher nur theoretisch. Jemand muss die Mühe aufwenden, es tatsächlich zu bauen."
+ form_union_decision:0 "Gründe"
+ form_union_decision_desc:0 "Unser Volk war zu lange auf zu viele Staaten verteilt. Nun stehen wir als eine Nation zusammen."
+ form_union_states_tt:0 "Kontrolliert mindestens drei Viertel der Staaten, in denen unsere Völker einen großen Teil der Bevölkerung stellen"
