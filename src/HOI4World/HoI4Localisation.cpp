@@ -1625,9 +1625,11 @@ void HoI4::Localisation::updateLocalisationText(const std::string& key,
 		{
 			if (auto focusText = focusesInLanguage->second.find(key); focusText != focusesInLanguage->second.end())
 			{
-				if (const auto position = focusText->second.find(oldText); position != std::string::npos)
+				auto position = focusText->second.find(oldText);
+				while (position != std::string::npos)
 				{
 					focusText->second.replace(position, oldText.size(), newText);
+					position = focusText->second.find(oldText, position + newText.size());
 				}
 			}
 		}
