@@ -7,8 +7,8 @@
 
 void HoI4::outputSounds(const std::filesystem::path& outputName, const std::vector<SoundEffect>& soundEffects)
 {
-	const std::filesystem::path filename = "output" / outputName / "sounds/vo_conv.asset";
-	std::ofstream output(filename, std::ios::app);
+	const std::filesystem::path filename = "output" / outputName / "sound/converter_voices.asset";
+	std::ofstream output(filename);
 	if (!output.is_open())
 	{
 		throw std::runtime_error("Could not create " + filename.string());
@@ -16,7 +16,7 @@ void HoI4::outputSounds(const std::filesystem::path& outputName, const std::vect
 
 	output << "category = {\n";
 	output << "\tname = \"Voices\"\n";
-	output << "\tsoundeffects = {\n ";
+	output << "\tsoundeffects = {\n";
 	for (const auto& soundEffect: soundEffects)
 	{
 		output << "\t\t" << soundEffect.getName() << "\n";
