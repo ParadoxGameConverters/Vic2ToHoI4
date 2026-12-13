@@ -8,6 +8,7 @@
 #include "src/HOI4World/Characters/CharactersFactory.h"
 #include "src/HOI4World/Decisions/Decisions.h"
 #include "src/HOI4World/Diplomacy/Faction.h"
+#include "src/HOI4World/Doctrines/IdeologicalSubdoctrines.h"
 #include "src/HOI4World/Events/Events.h"
 #include "src/HOI4World/Events/GovernmentInExileEvent.h"
 #include "src/HOI4World/HoI4Country.h"
@@ -416,6 +417,7 @@ HoI4::World::World(const Vic2::World& sourceWorld,
 	ideological_cost_modifiers_ = ImportIdeologicalCostModifiers();
 	ideological_ai_peace_ = ImportIdeologicalAiPeace();
 	ideological_unit_medals_ = ImportIdeologicalUnitMedals();
+	ideological_subdoctrines_ = ImportIdeologicalSubdoctrines();
 
 	dynamic_ai_peace_ = GenerateDynamicAiPeaces(ideologies->getMajorIdeologies());
 }

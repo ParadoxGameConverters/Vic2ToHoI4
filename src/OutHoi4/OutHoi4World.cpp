@@ -5,6 +5,7 @@
 #include "src/OutHoi4/Countries/OutUnionCountry.h"
 #include "src/OutHoi4/CountryCategories/OutCountryCategories.h"
 #include "src/OutHoi4/Decisions/OutDecisions.h"
+#include "src/OutHoi4/Doctrines/OutIdeologicalSubdoctrines.h"
 #include "src/OutHoi4/Events/OutEvents.h"
 #include "src/OutHoi4/Factions/OutFactionGoals.h"
 #include "src/OutHoi4/Factions/OutFactionRuleGroups.h"
@@ -259,6 +260,7 @@ void HoI4::OutputWorld(const World& world,
 	OutputCostModifiers(outputName, world.getMajorIdeologies(), world.GetIdeologicalCostModifiers());
 	OutputAiPeace(outputName, world.getMajorIdeologies(), world.GetIdeologicalAiPeace(), world.GetDynamicAiPeace());
 	OutputUnitMedals(outputName, world.getMajorIdeologies(), world.GetUnitMedals());
+	OutputIdeologicalSubdoctrines(outputName, world.getMajorIdeologies(), world.GetIdeologicalSubdoctrines());
 	outputAdjacencyRules(outputName, world.getAdjacencyRules());
 	outputFactionGoals("output" / outputName, world.getIdeologicalFactionGoals(), world.getManifestsVariables());
 	outputFactionRules("output" / outputName, world.getIdeologicalFactionRules());
