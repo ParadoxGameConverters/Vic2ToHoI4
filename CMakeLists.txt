@@ -739,6 +739,7 @@ include_directories("./external/common_items/external/googletest/googlemock/incl
 
 set(CONFIGURATION_TESTS_SOURCES ${CONFIGURATION_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/ConfigurationTests.cpp")
 
+set(HOI4WORLD_TESTS_SOURCES ${HOI4WORLD_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/CountryColorsTests.cpp")
 set(HOI4WORLD_TESTS_SOURCES ${HOI4WORLD_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/CountryStabilityTests.cpp")
 set(HOI4WORLD_TESTS_SOURCES ${HOI4WORLD_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/HoI4CountryTests.cpp")
 set(HOI4WORLD_TESTS_SOURCES ${HOI4WORLD_TESTS_SOURCES} "${PROJECT_SOURCE_DIR}/src/HOI4World/LastElectionTests.cpp")
