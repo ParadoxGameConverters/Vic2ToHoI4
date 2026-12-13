@@ -897,6 +897,237 @@ void HoI4::Localisation::copyEventLocalisations(const std::string& oldKey, const
 }
 
 
+namespace
+{
+
+using LocalisedNames = std::map<std::string, std::string>;
+
+
+// the names of the Vic2 province that the first province of the state came from
+LocalisedNames getProvinceNames(const HoI4::State& hoi4State,
+	 const Vic2::Localisations& vic2Localisations,
+	 const Mappers::ProvinceMapper& theProvinceMapper)
+{
+	LocalisedNames localisedNames;
+
+	const auto hoi4Province = *hoi4State.getProvinces().begin();
+	if (const auto possibleVic2Provinces = theProvinceMapper.getHoI4ToVic2ProvinceMapping(hoi4Province);
+		 !possibleVic2Provinces.empty())
+	{
+		const auto theProvince = possibleVic2Provinces[0];
+		const auto provinceNameInLanguages =
+			 vic2Localisations.getTextInEachLanguage("PROV" + std::to_string(theProvince));
+		if (provinceNameInLanguages.empty())
+		{
+			Log(LogLevel::Warning) << "Could not find localization for Vic2 province " << theProvince;
+		}
+		for (const auto& [language, provinceName]: provinceNameInLanguages)
+		{
+			localisedNames[language] = provinceName;
+		}
+	}
+	else
+	{
+		Log(LogLevel::Warning) << "Could not find localization for HoI4 province " << hoi4Province;
+	}
+
+	return localisedNames;
+}
+
+
+// complete states, states with only one missing province and unowned states get the Vic2 state name
+bool stateGetsVic2StateName(const HoI4::State& hoi4State,
+	 const Vic2::State& vic2State,
+	 const std::set<int>& sourceProvinceNumbers,
+	 const Vic2::StateDefinitions& theStateDefinitions,
+	 const Mappers::ProvinceMapper& theProvinceMapper)
+{
+	if (stateHasAllDefinedProvincesAfterConversion(hoi4State,
+			  sourceProvinceNumbers,
+			  theStateDefinitions,
+			  theProvinceMapper))
+	{
+		return true;
+	}
+	if (sourceStateHasAllButOneProvinceFromDefinition(vic2State, *sourceProvinceNumbers.begin(), theStateDefinitions) ||
+		 sourceProvincesHaveAllButOneProvinceFromDefinition(sourceProvinceNumbers, theStateDefinitions))
+	{
+		return true;
+	}
+
+	return vic2State.getOwner().empty();
+}
+
+
+bool adjectiveFollowsName(const std::string& language)
+{
+	return (language == "french") || (language == "spanish") || (language == "braz_por") || (language == "italian");
+}
+
+
+std::string getAdjectiveKeySuffix(const std::string& language)
+{
+	if (language == "french")
+	{
+		return "_FR";
+	}
+	if (language == "spanish")
+	{
+		return "_ES";
+	}
+	if (language == "braz_por")
+	{
+		return "_PT";
+	}
+
+	// (language == "italian")
+	return "_IT";
+}
+
+
+std::optional<std::string> getGrammaticalOwnerAdjective(const std::string& language,
+	 const HoI4::State& hoi4State,
+	 const Vic2::State& vic2State,
+	 const std::map<std::string, std::string>& grammarMappings,
+	 const HoI4::languageToLocalisationsMap& customLocalisations)
+{
+	std::string adjectiveKey = hoi4State.getOwner() + "_neutrality" + "_ADJ";
+	const auto& languageCategory = vic2State.getLanguageCategory();
+	if (const auto& grammarMapping = grammarMappings.find(languageCategory); grammarMapping != grammarMappings.end())
+	{
+		adjectiveKey += grammarMapping->second;
+		adjectiveKey += getAdjectiveKeySuffix(language);
+	}
+
+	const auto hoi4LocalisationsInLanguage = customLocalisations.find(language);
+	if (hoi4LocalisationsInLanguage == customLocalisations.end())
+	{
+		return std::nullopt;
+	}
+	const auto hoi4Localisation = hoi4LocalisationsInLanguage->second.find(adjectiveKey);
+	if (hoi4Localisation == hoi4LocalisationsInLanguage->second.end())
+	{
+		return std::nullopt;
+	}
+
+	return hoi4Localisation->second;
+}
+
+
+std::string getOwnerAdjective(const std::string& language,
+	 const HoI4::State& hoi4State,
+	 const Vic2::State& vic2State,
+	 const Vic2::Localisations& vic2Localisations,
+	 const std::map<std::string, std::string>& grammarMappings,
+	 const HoI4::languageToLocalisationsMap& customLocalisations)
+{
+	std::optional<std::string> possibleOwnerAdjective;
+	if (adjectiveFollowsName(language))
+	{
+		possibleOwnerAdjective =
+			 getGrammaticalOwnerAdjective(language, hoi4State, vic2State, grammarMappings, customLocalisations);
+	}
+
+	if (!possibleOwnerAdjective)
+	{
+		// if the fancy localisations can't be found or doesn't apply, try to fall back to basic behavior
+		possibleOwnerAdjective = vic2Localisations.getTextInLanguage(vic2State.getOwner() + "_ADJ", language);
+	}
+
+	if (!possibleOwnerAdjective)
+	{
+		// in the final case, just use the word "partial"
+		Log(LogLevel::Warning) << "No localisation found for " << vic2State.getOwner() << "_ADJ in " << language;
+		if (const auto& partial = vic2Localisations.getTextInLanguage("PARTIAL", language); partial)
+		{
+			return *partial;
+		}
+		return "Partial";
+	}
+
+	return *possibleOwnerAdjective;
+}
+
+
+/* SPLIT STATES AND GRAMMAR */
+/* Default: "French Guyana" */
+/* French, Spanish, Portuguese, Italian: "Guyana French" */
+/* Reason: Grammar rules */
+/* */
+/* German: "French-Guyana" */
+/* Reason: To avoid having to deal with German adjective declension */
+LocalisedNames getPartialStateNames(const HoI4::State& hoi4State,
+	 const Vic2::State& vic2State,
+	 const Vic2::Localisations& vic2Localisations,
+	 const std::map<std::string, std::string>& grammarMappings,
+	 const HoI4::languageToLocalisationsMap& customLocalisations)
+{
+	LocalisedNames localisedNames;
+	for (const auto& [language, name]: vic2Localisations.getTextInEachLanguage(vic2State.getStateID()))
+	{
+		const auto ownerAdjective =
+			 getOwnerAdjective(language, hoi4State, vic2State, vic2Localisations, grammarMappings, customLocalisations);
+
+		if (adjectiveFollowsName(language))
+		{
+			localisedNames[language] = name + " " + ownerAdjective;
+		}
+		else if (language == "german")
+		{
+			localisedNames[language] = ownerAdjective + "-" + name;
+		}
+		else
+		{
+			localisedNames[language] = ownerAdjective + " " + name;
+		}
+	}
+
+	return localisedNames;
+}
+
+
+// states split by the converter possibly get backup names
+LocalisedNames getSplitStateNames(const Vic2::State& vic2State, const Vic2::Localisations& vic2Localisations)
+{
+	const auto& splitNameInLanguages = vic2Localisations.getTextInEachLanguage(vic2State.getStateID() + "_SPLIT");
+	if (splitNameInLanguages.empty())
+	{
+		Log(LogLevel::Warning) << vic2State.getStateID() << " had a split section with no localisation. Add "
+									  << vic2State.getStateID()
+									  << "_SPLIT to Configurables/Vic2Localisations.csv for better conversion.";
+	}
+
+	return splitNameInLanguages;
+}
+
+
+// if wasteland localisations exist update or override other localisations
+void applyWastelandNames(const Vic2::State& vic2State,
+	 const Vic2::Localisations& vic2Localisations,
+	 LocalisedNames& localisedNames)
+{
+	for (auto& localisation: localisedNames | std::ranges::views::values)
+	{
+		localisation += " Wasteland";
+	}
+
+	const auto& wastelandNameInLanguages =
+		 vic2Localisations.getTextInEachLanguage(vic2State.getStateID() + "_WASTELAND");
+	for (const auto& [language, localisation]: wastelandNameInLanguages)
+	{
+		localisedNames[language] = localisation;
+	}
+	if (wastelandNameInLanguages.empty())
+	{
+		Log(LogLevel::Warning) << vic2State.getStateID() << " had a wasteland section with no localisation. Add "
+									  << vic2State.getStateID()
+									  << "_WASTELAND to Configurables/Vic2Localisations.csv for better conversion.";
+	}
+}
+
+} // namespace
+
+
 void HoI4::Localisation::addStateLocalisation(const State& hoi4State,
 	 const Vic2::State& vic2State,
 	 const std::set<int>& sourceProvinceNumbers,
@@ -911,221 +1142,38 @@ void HoI4::Localisation::addStateLocalisation(const State& hoi4State,
 	// This is either one province in HoI4 or one province in Vic2
 	if (destinationStateHasOneProvince(hoi4State) || sourceProvinceNumbers.size() == 1)
 	{
-		const auto hoi4Province = *hoi4State.getProvinces().begin();
-		if (const auto possibleVic2Provinces = theProvinceMapper.getHoI4ToVic2ProvinceMapping(hoi4Province);
-			 !possibleVic2Provinces.empty())
-		{
-			const auto theProvince = possibleVic2Provinces[0];
-			const auto provinceNameInLanguages =
-				 vic2Localisations.getTextInEachLanguage("PROV" + std::to_string(theProvince));
-			if (provinceNameInLanguages.empty())
-			{
-				Log(LogLevel::Warning) << "Could not find localization for Vic2 province " << theProvince;
-			}
-			for (const auto& [language, provinceName]: provinceNameInLanguages)
-			{
-				localisedNames[language] = provinceName;
-			}
-		}
-		else
-		{
-			Log(LogLevel::Warning) << "Could not find localization for HoI4 province " << hoi4Province;
-		}
+		localisedNames = getProvinceNames(hoi4State, vic2Localisations, theProvinceMapper);
 	}
-
-	// Complete states get the Vic2 state name
-	else if (stateHasAllDefinedProvincesAfterConversion(hoi4State,
-					 sourceProvinceNumbers,
-					 theStateDefinitions,
-					 theProvinceMapper))
+	else if (stateGetsVic2StateName(hoi4State, vic2State, sourceProvinceNumbers, theStateDefinitions, theProvinceMapper))
 	{
-		for (const auto& [language, name]: vic2Localisations.getTextInEachLanguage(vic2State.getStateID()))
-		{
-			localisedNames[language] = name;
-		}
+		localisedNames = vic2Localisations.getTextInEachLanguage(vic2State.getStateID());
 	}
-
-	// States with only one missing province get the Vic2 state name
-	else if (sourceStateHasAllButOneProvinceFromDefinition(vic2State,
-					 *sourceProvinceNumbers.begin(),
-					 theStateDefinitions) ||
-				sourceProvincesHaveAllButOneProvinceFromDefinition(sourceProvinceNumbers, theStateDefinitions))
-	{
-		for (const auto& [language, name]: vic2Localisations.getTextInEachLanguage(vic2State.getStateID()))
-		{
-			localisedNames[language] = name;
-		}
-	}
-
-	// unowned states get the Vic2 state name
-	else if (vic2State.getOwner().empty())
-	{
-		for (const auto& [language, name]: vic2Localisations.getTextInEachLanguage(vic2State.getStateID()))
-		{
-			localisedNames[language] = name;
-		}
-	}
-
-	/* SPLIT STATES AND GRAMMAR */
-	/* Default: "French Guyana" */
-	/* French, Spanish, Portuguese, Italian: "Guyana French" */
-	/* Reason: Grammar rules */
-	/* */
-	/* German: "French-Guyana" */
-	/* Reason: To avoid having to deal with German adjective declension */
 	else if (vic2State.isPartialState())
 	{
-		for (auto& [language, name]: vic2Localisations.getTextInEachLanguage(vic2State.getStateID()))
-		{
-			std::optional<std::string> possibleOwnerAdjective;
-			if ((language == "french") || (language == "spanish") || (language == "braz_por") || (language == "italian"))
-			{
-				std::string adjectiveKey = hoi4State.getOwner() + "_neutrality" + "_ADJ";
-				const auto& languageCategory = vic2State.getLanguageCategory();
-				if (const auto& grammarMapping = grammarMappings.find(languageCategory);
-					 grammarMapping != grammarMappings.end())
-				{
-					adjectiveKey += grammarMapping->second;
-					if (language == "french")
-					{
-						adjectiveKey += "_FR";
-					}
-					else if (language == "spanish")
-					{
-						adjectiveKey += "_ES";
-					}
-					else if (language == "braz_por")
-					{
-						adjectiveKey += "_PT";
-					}
-					else // (language == "italian")
-					{
-						adjectiveKey += "_IT";
-					}
-				}
-				if (const auto hoi4LocalisationsInLanguage = customLocalisations.find(language);
-					 hoi4LocalisationsInLanguage != customLocalisations.end())
-				{
-					if (const auto hoi4Localisation = hoi4LocalisationsInLanguage->second.find(adjectiveKey);
-						 hoi4Localisation != hoi4LocalisationsInLanguage->second.end())
-					{
-						possibleOwnerAdjective = hoi4Localisation->second;
-					}
-				}
-			}
-
-			if (!possibleOwnerAdjective)
-			{
-				// if the fancy localisations can't be found or doesn't apply, try to fall back to basic behavior
-				possibleOwnerAdjective = vic2Localisations.getTextInLanguage(vic2State.getOwner() + "_ADJ", language);
-			}
-
-			if (!possibleOwnerAdjective)
-			{
-				// in the final case, just use the word "partial"
-				Log(LogLevel::Warning) << "No localisation found for " << vic2State.getOwner() << "_ADJ in " << language;
-				if (const auto& partial = vic2Localisations.getTextInLanguage("PARTIAL", language); partial)
-				{
-					possibleOwnerAdjective = *partial;
-				}
-				else
-				{
-					possibleOwnerAdjective = "Partial";
-				}
-			}
-
-			if ((language == "french") || (language == "spanish") || (language == "braz_por") || (language == "italian"))
-			{
-				name += " " + *possibleOwnerAdjective;
-			}
-			else if (language == "german")
-			{
-				name = possibleOwnerAdjective->append("-").append(name);
-			}
-			else
-			{
-				name = possibleOwnerAdjective->append(" ").append(name);
-			}
-
-			localisedNames[language] = name;
-		}
+		localisedNames =
+			 getPartialStateNames(hoi4State, vic2State, vic2Localisations, grammarMappings, customLocalisations);
 	}
-
 	// states that were split by the converter and have the capital get the Vic2 state name
 	else if (stateHasCapital(sourceProvinceNumbers, theStateDefinitions))
 	{
-		for (const auto& [language, name]: vic2Localisations.getTextInEachLanguage(vic2State.getStateID()))
-		{
-			localisedNames[language] = name;
-		}
+		localisedNames = vic2Localisations.getTextInEachLanguage(vic2State.getStateID());
 	}
-
-	// states split by the converter possibly get backup names
 	else if (!hoi4State.isImpassable())
 	{
-		const auto& splitNameInLanguages = vic2Localisations.getTextInEachLanguage(vic2State.getStateID() + "_SPLIT");
-		for (const auto& [language, localisation]: splitNameInLanguages)
-		{
-			localisedNames[language] = localisation;
-		}
-		if (splitNameInLanguages.empty())
-		{
-			Log(LogLevel::Warning) << vic2State.getStateID() << " had a split section with no localisation. Add "
-										  << vic2State.getStateID()
-										  << "_SPLIT to Configurables/Vic2Localisations.csv for better conversion.";
-		}
+		localisedNames = getSplitStateNames(vic2State, vic2Localisations);
 	}
 
-	// if wasteland localisations exist update or override other localisations
-	if (hoi4State.isImpassable())
+	if (hoi4State.isImpassable() && !stateHasAllDefinedProvincesAfterConversion(hoi4State,
+													sourceProvinceNumbers,
+													theStateDefinitions,
+													theProvinceMapper))
 	{
-		if (!stateHasAllDefinedProvincesAfterConversion(hoi4State,
-				  sourceProvinceNumbers,
-				  theStateDefinitions,
-				  theProvinceMapper))
-		{
-			for (auto& localisation: localisedNames | std::ranges::views::values)
-			{
-				localisation += " Wasteland";
-			}
-
-			const auto& wastelandNameInLanguages =
-				 vic2Localisations.getTextInEachLanguage(vic2State.getStateID() + "_WASTELAND");
-			for (const auto& [language, localisation]: wastelandNameInLanguages)
-			{
-				localisedNames[language] = localisation;
-			}
-			if (wastelandNameInLanguages.empty())
-			{
-				Log(LogLevel::Warning) << vic2State.getStateID() << " had a wasteland section with no localisation. Add "
-											  << vic2State.getStateID()
-											  << "_WASTELAND to Configurables/Vic2Localisations.csv for better conversion.";
-			}
-		}
+		applyWastelandNames(vic2State, vic2Localisations, localisedNames);
 	}
 
 	if (localisedNames.empty())
 	{
-		const auto hoi4Province = *hoi4State.getProvinces().begin();
-		if (const auto possibleVic2Provinces = theProvinceMapper.getHoI4ToVic2ProvinceMapping(hoi4Province);
-			 !possibleVic2Provinces.empty())
-		{
-			const auto theProvince = possibleVic2Provinces[0];
-			const auto provinceNameInLanguages =
-				 vic2Localisations.getTextInEachLanguage("PROV" + std::to_string(theProvince));
-			if (provinceNameInLanguages.empty())
-			{
-				Log(LogLevel::Warning) << "Could not find localization for Vic2 province " << theProvince;
-			}
-			for (const auto& [language, provinceName]: provinceNameInLanguages)
-			{
-				localisedNames[language] = provinceName;
-			}
-		}
-		else
-		{
-			Log(LogLevel::Warning) << "Could not find localization for HoI4 province " << hoi4Province;
-		}
+		localisedNames = getProvinceNames(hoi4State, vic2Localisations, theProvinceMapper);
 	}
 
 	for (const auto& [language, localisation]: localisedNames)
