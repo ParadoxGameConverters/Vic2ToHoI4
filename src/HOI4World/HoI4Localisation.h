@@ -126,6 +126,7 @@ class Localisation
 		 const std::set<std::string>& majorIdeologies);
 	void updateLocalisationText(const std::string& key, const std::string& oldText, const std::string& newText);
 	void addCharacterLocalisation(const std::string& id, const std::string& name);
+	void addTechnologySharingGroupLocalisations(const std::string& overlordTag);
 
 	[[nodiscard]] const auto& getStateLocalisations() const { return stateLocalisations; }
 	[[nodiscard]] const auto& getVPLocalisations() const { return VPLocalisations; }
