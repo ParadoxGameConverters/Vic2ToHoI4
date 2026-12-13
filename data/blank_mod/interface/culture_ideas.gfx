@@ -176,6 +176,10 @@ spriteTypes = {
 		texturefile = "gfx/interface/culture/culture_aromanian.dds"
 	}
 	spriteType = {
+		name = "GFX_idea_culture_arvorigeg"
+		texturefile = "gfx/interface/culture/culture_arvorigeg.dds"
+	}
+	spriteType = {
 		name = "GFX_idea_culture_ashkenazi"
 		texturefile = "gfx/interface/culture/culture_ashkenazi.dds"
 	}
@@ -522,6 +526,10 @@ spriteTypes = {
 	spriteType = {
 		name = "GFX_idea_culture_dragon_culture"
 		texturefile = "gfx/interface/culture/culture_dragon_culture.dds"
+	}
+	spriteType = {
+		name = "GFX_idea_culture_dramor"
+		texturefile = "gfx/interface/culture/culture_dramor.dds"
 	}
 	spriteType = {
 		name = "GFX_idea_culture_duck_culture"
@@ -924,6 +932,10 @@ spriteTypes = {
 		texturefile = "gfx/interface/culture/culture_je.dds"
 	}
 	spriteType = {
+		name = "GFX_idea_culture_jerusalemer"
+		texturefile = "gfx/interface/culture/culture_jerusalemer.dds"
+	}
+	spriteType = {
 		name = "GFX_idea_culture_jizni"
 		texturefile = "gfx/interface/culture/culture_jizni.dds"
 	}
@@ -1038,6 +1050,10 @@ spriteTypes = {
 	spriteType = {
 		name = "GFX_idea_culture_kujaanan"
 		texturefile = "gfx/interface/culture/culture_kujaanan.dds"
+	}
+	spriteType = {
+		name = "GFX_idea_culture_kulfoldi"
+		texturefile = "gfx/interface/culture/culture_kulfoldi.dds"
 	}
 	spriteType = {
 		name = "GFX_idea_culture_kurdish"
@@ -1482,6 +1498,10 @@ spriteTypes = {
 	spriteType = {
 		name = "GFX_idea_culture_oldspain"
 		texturefile = "gfx/interface/culture/culture_oldspain.dds"
+	}
+	spriteType = {
+		name = "GFX_idea_culture_oltremare"
+		texturefile = "gfx/interface/culture/culture_oltremare.dds"
 	}
 	spriteType = {
 		name = "GFX_idea_culture_ontustik"
@@ -2022,6 +2042,10 @@ spriteTypes = {
 	spriteType = {
 		name = "GFX_idea_culture_ukrainian"
 		texturefile = "gfx/interface/culture/culture_ukrainian.dds"
+	}
+	spriteType = {
+		name = "GFX_idea_culture_ultramar"
+		texturefile = "gfx/interface/culture/culture_ultramar.dds"
 	}
 	spriteType = {
 		name = "GFX_idea_culture_undead"
