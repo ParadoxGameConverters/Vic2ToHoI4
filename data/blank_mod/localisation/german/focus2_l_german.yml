@@ -50,7 +50,6 @@
  _sudeten_:0 "Wunschgebiet aus [$TARGET.DEGetDat]"
  _finish_:0 "Das Schicksal [$TARGET.DEGetGen]"
  NeighborWar:0 "Krieg mit [$TARGET.DEGetDat]"
- _Summit:0 "Aufruf zu [$TARGET.DEGetDat] Gipfel"
  Alliance_:0 "Allianz mit [$TARGET.DEGetDat]"
  GPWar:0 "Krieg mit [$TARGET.DEGetDat]"
  War_with:0 "Krieg mit [$TARGET.DEGetDat]"

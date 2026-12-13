@@ -50,7 +50,6 @@
  _sudeten_:0 "Territorio de demanda de [$TARGET.GetName]"
  _finish_:0 "El destino de [$TARGET.GetName]"
  NeighborWar:0 "Guerra con [$TARGET.GetName]"
- _Summit:0 "Llamado a la Cumbre [$TARGET.GetName]"
  Alliance_:0 "Alianza con [$TARGET.GetName]"
  GPWar:0 "Guerra con [$TARGET.GetName]"
  War_with:0 "Guerra con [$TARGET.GetName]"
