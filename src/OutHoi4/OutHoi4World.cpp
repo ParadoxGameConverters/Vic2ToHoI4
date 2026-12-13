@@ -14,6 +14,7 @@
 #include "src/OutHoi4/GameRules/OutGameRules.h"
 #include "src/OutHoi4/Ideas/OutIdeas.h"
 #include "src/OutHoi4/Ideologies/OutIdeologies.h"
+#include "src/OutHoi4/Ideologies/OutIdeologyTokens.h"
 #include "src/OutHoi4/IntelligenceAgencies/OutIntelligenceAgencies.h"
 #include "src/OutHoi4/Interface/OutMonarchsInterface.h"
 #include "src/OutHoi4/Landmarks/OutLandmarkBuildings.h"
@@ -238,6 +239,7 @@ void HoI4::OutputWorld(const World& world,
 	outputEvents(world.getEvents(), outputName);
 	outputOnActions(world.getOnActions(), world.getMajorIdeologies(), outputName);
 	outputIdeologies(world.getIdeologies(), outputName);
+	OutputIdeologyTokens(outputName, world.getMajorIdeologies(), theConfiguration.getHoI4Path());
 	outputLeaderTraits(world.getIdeologicalLeaderTraits(), world.getMajorIdeologies(), outputName);
 	outputGenericAdvisors(world.getActiveIdeologicalAdvisors(), outputName);
 	outIdeas(world.getTheIdeas(), world.getMajorIdeologies(), world.getCountries(), outputName);
