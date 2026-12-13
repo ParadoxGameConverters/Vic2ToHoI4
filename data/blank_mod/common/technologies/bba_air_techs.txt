@@ -623,11 +623,6 @@ technologies = {
 				is_major = yes
 				date > "1944.1.1"
 			}
-
-			modifier = {
-				factor = 10
-				tag = ENG
-			}
 		}
 	}
 
@@ -1065,10 +1060,6 @@ technologies = {
 				}
 				factor = 5
 			}
-			modifier = {
-				tag = SOV
-				factor = 0.5
-			}
 		}
 	}
 
@@ -1331,15 +1322,6 @@ technologies = {
 			modifier = {
 				has_war = yes
 				factor = 3
-			}
-			modifier = {
-				OR = {
-					tag = USA
-					tag = GER
-					tag = SOV
-					tag = ENG
-				}
-				factor = 4
 			}
 		}
 	}
@@ -1707,14 +1689,6 @@ technologies = {
 				is_major = yes
 				factor = 5
 				date > 1940.1.1
-			}
-			modifier = {
-				OR = {
-					original_tag = ENG
-					original_tag = USA
-				}
-				date > 1940.6.1
-				factor = 2
 			}
 			modifier = {
 				num_of_military_factories < 10

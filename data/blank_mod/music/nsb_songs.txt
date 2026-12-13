@@ -6,12 +6,6 @@ music = {
 
 	chance = {
 		factor = 1
-		modifier = {
-			factor = 0.05
-			NOT = {
-				original_tag = POL
-			}
-		}	
 	}
 }
 
@@ -20,16 +14,6 @@ music = {
 
 	chance = {
 		factor = 1
-		modifier = {
-			factor = 0.05
-			NOT = {
-				OR = {
-					original_tag = LAT
-					original_tag = LIT
-					original_tag = EST
-				}
-			}
-		}	
 	}
 }
 
