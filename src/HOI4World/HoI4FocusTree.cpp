@@ -1164,9 +1164,6 @@ void HoI4FocusTree::addGPWarBranch(const HoI4::Country& home,
 			summitFocus->updateFocusElement(summitFocus->completionReward, "#COMM_NEWS", hiddenEffect);
 		}
 		focuses.push_back(summitFocus);
-		hoi4Localisations.copyFocusLocalisations("_Summit", summitFocus->text, debug);
-		hoi4Localisations.updateLocalisationText(summitFocus->text, "$TARGET", ideology);
-		hoi4Localisations.updateLocalisationText(summitFocus->text + "_desc", "$TARGET", ideology);
 	}
 
 	int allianceFreeColumn = 1 - static_cast<int>(newAllies.size());
