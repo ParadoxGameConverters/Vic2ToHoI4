@@ -113,12 +113,12 @@ jobs:
     - name: Build solution
       run: |
         cmake --preset x64-release-linux
-        cmake --build --preset build-x64-release-linux --target Vic2ToHoi4 ConverterFrontend Vic2ToHoi4Tests -- -j$(nproc)
+        cmake --build --preset build-x64-release-linux --target Vic2ToHoI4 ConverterFrontend Vic2ToHoI4Tests -- -j$(nproc)
 
     - name: Run tests
       run: |
        cd build/test/Release-Linux/
-       ./Vic2ToHoi4Tests
+       ./Vic2ToHoI4Tests
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4.39.5
 
