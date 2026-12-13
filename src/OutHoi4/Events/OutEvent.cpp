@@ -11,6 +11,10 @@ std::ostream& HoI4::operator<<(std::ostream& out, const Event& theEvent)
 	{
 		out << "\ttitle = " << *theEvent.title << "\n";
 	}
+	for (const auto& conditionalTitle: theEvent.conditionalTitles)
+	{
+		out << "\ttitle " << conditionalTitle << "\n";
+	}
 	for (const auto& description: theEvent.descriptions)
 	{
 		out << "\tdesc " << description << "\n";

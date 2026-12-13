@@ -5,6 +5,7 @@
 
 #include "external/common_items/ConvenientParser.h"
 #include "src/HOI4World/Events/EventOption.h"
+#include <optional>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -45,6 +46,7 @@ class Event: commonItems::parser
 	std::string type;
 	std::string id;
 	std::optional<std::string> title;
+	std::vector<std::string> conditionalTitles;
 	std::vector<std::string> descriptions;
 	std::optional<std::string> picture;
 	bool majorEvent = false;

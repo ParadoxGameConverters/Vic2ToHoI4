@@ -1,6 +1,7 @@
 #include "src/HOI4World/Events/Event.h"
 #include "external/common_items/CommonRegexes.h"
 #include "external/common_items/ParserHelpers.h"
+#include <sstream>
 
 
 
@@ -11,8 +12,21 @@ HoI4::Event::Event(const std::string& _type, std::istream& theStream): type(_typ
 		id = idString.getString();
 	});
 	registerKeyword("title", [this](std::istream& theStream) {
-		const commonItems::singleString titleString(theStream);
-		title = titleString.getString();
+		// a title is either a lone key, or a block with a key and the trigger it is shown for
+		std::string conditionalTitle = "= {\n";
+		commonItems::parser titleParser;
+		titleParser.registerRegex(commonItems::catchallRegex,
+			 [&conditionalTitle](const std::string& itemName, std::istream& theStream) {
+				 conditionalTitle += "\t\t" + itemName + " " + commonItems::stringOfItem(theStream).getString() + "\n";
+			 });
+		titleParser.parseStream(theStream);
+
+		if (titleParser.foundScalar())
+		{
+			title = *titleParser.getScalar();
+			return;
+		}
+		conditionalTitles.push_back(conditionalTitle + "\t}");
 	});
 	registerKeyword("desc", [this](std::istream& theStream) {
 		const commonItems::stringOfItem descriptionString(theStream);
