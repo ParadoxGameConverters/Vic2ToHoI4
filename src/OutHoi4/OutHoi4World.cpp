@@ -636,7 +636,7 @@ std::vector<std::string> getBookmarkMinors(const std::map<std::string, std::shar
 		}
 	}
 	std::ranges::sort(tags, [countries](const std::string& a, const std::string& b) {
-		return countries.at(a)->getStrengthOverTime(1.0) > countries.at(b)->getStrengthOverTime(3.0);
+		return countries.at(a)->getStrengthOverTime(3.0) > countries.at(b)->getStrengthOverTime(3.0);
 	});
 
 	// then remove all but the strongest 22
