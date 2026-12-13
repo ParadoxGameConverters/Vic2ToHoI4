@@ -88,10 +88,6 @@ anti_tank_frontline = {
 
     ai_will_do = {
         base = 0
-        modifier = {
-            add = 50
-            original_tag = ROM
-        }
     }
 
      # EFFECTS

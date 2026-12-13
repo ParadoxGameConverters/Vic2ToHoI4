@@ -268,11 +268,6 @@ technologies = {
 
 		ai_will_do = {
 			factor = 2
-			
-			modifier = {
-				factor = 4
-				tag = SOV
-			}
 
 			modifier = {
 				factor = 2
@@ -335,11 +330,6 @@ technologies = {
 
 		ai_will_do = {
 			factor = 2
-			
-			modifier = {
-				factor = 4
-				tag = SOV
-			}
 
 			modifier = {
 				factor = 2
@@ -675,11 +665,6 @@ technologies = {
 
 		ai_will_do = {
 			factor = 1
-			modifier = {
-				factor = 10
-				original_tag = GER
-				date > "1941.6.1"
-			}
 
 			modifier = {
 				factor = 2
