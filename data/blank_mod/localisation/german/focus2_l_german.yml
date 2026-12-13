@@ -35,7 +35,7 @@
  ResourceFac:0 "Verbessere Ressourcenfabriken"
  ColonialArmy:0 "Einrichtung der Kolonialarmee"
  Protectorate:0 "Einrichtung eines Protektorats über [$TARGET.DEGetAkk]"
- TradeEmpire:0 "Fonds der [$TARGET.DEGetGen] Kolonialhandelsgesellschaft"
+ TradeEmpire:0 "Fonds der [Root.DEGetGen] Kolonialhandelsgesellschaft"
  IndHome:0 "Fonds Industrielle Verbesserung"
  NationalHwy:0 "Autobahn"
  NatCollege:0 "Einrichtung der Nationalen Universität"
