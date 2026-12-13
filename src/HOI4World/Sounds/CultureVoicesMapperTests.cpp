@@ -41,32 +41,27 @@ TEST(HoI4World_Sounds_CultureVoicesMapper, CultureMatchesWinOverCultureGroupMatc
 
 TEST(HoI4World_Sounds_CultureVoicesMapper, VoicesOfSeveralLinksAreCombinedWithoutDuplicates)
 {
-	const HoI4::CultureVoicesMapper mapper({
-		 HoI4::CultureVoicesLink{.voices = {"AUS", "GER"}, .cultures = {"south_german"}},
-		 HoI4::CultureVoicesLink{.voices = {"GER", "HOL"}, .cultures = {"south_german"}},
-	});
+	const auto mapper = HoI4::CultureVoicesMapper::Factory().getMapper();
 
-	EXPECT_THAT(mapper.getVoices("south_german", ""), testing::ElementsAre("AUS", "GER", "HOL"));
+	EXPECT_THAT(mapper->getVoices("flemish", "unmatched_group"), testing::ElementsAre("HOL", "BEL", "FRA"));
+	EXPECT_THAT(mapper->getVoices("unmatched_culture", "beneluxian"), testing::ElementsAre("HOL", "BEL", "FRA"));
 }
 
 
-TEST(HoI4World_Sounds_CultureVoicesMapper, VoicesOfSeveralCultureGroupLinksAreCombinedWithoutDuplicates)
+TEST(HoI4World_Sounds_CultureVoicesMapper, LinksWithoutVoicesAreSkipped)
 {
-	const HoI4::CultureVoicesMapper mapper({
-		 HoI4::CultureVoicesLink{.voices = {"AUS", "GER"}, .cultureGroups = {"germanic"}},
-		 HoI4::CultureVoicesLink{.voices = {"GER", "HOL"}, .cultureGroups = {"germanic"}},
-	});
+	const auto mapper = HoI4::CultureVoicesMapper::Factory().getMapper();
 
-	EXPECT_THAT(mapper.getVoices("unmatched_culture", "germanic"), testing::ElementsAre("AUS", "GER", "HOL"));
+	EXPECT_THAT(mapper->getVoices("swiss", "germanic"), testing::ElementsAre("GER"));
+	EXPECT_TRUE(mapper->getVoices("swiss", "unmatched_group").empty());
 }
 
 
-TEST(HoI4World_Sounds_CultureVoicesMapper, CulturesOfLinksWithoutVoicesFallBackToTheirCultureGroup)
+TEST(HoI4World_Sounds_CultureVoicesMapper, MappersCanBeMadeFromVoices)
 {
-	const HoI4::CultureVoicesMapper mapper({
-		 HoI4::CultureVoicesLink{.voices = {}, .cultures = {"south_german"}},
-		 HoI4::CultureVoicesLink{.voices = {"GER"}, .cultureGroups = {"germanic"}},
-	});
+	const HoI4::CultureVoicesMapper mapper({{"south_german", {"AUS", "GER"}}}, {{"germanic", {"GER"}}});
 
-	EXPECT_THAT(mapper.getVoices("south_german", "germanic"), testing::ElementsAre("GER"));
+	EXPECT_THAT(mapper.getVoices("south_german", "germanic"), testing::ElementsAre("AUS", "GER"));
+	EXPECT_THAT(mapper.getVoices("north_german", "germanic"), testing::ElementsAre("GER"));
+	EXPECT_TRUE(mapper.getVoices("north_german", "unmatched_group").empty());
 }

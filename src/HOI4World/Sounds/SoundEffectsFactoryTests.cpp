@@ -10,13 +10,13 @@ namespace
 
 HoI4::SoundEffectsFactory createFactory()
 {
-	return HoI4::SoundEffectsFactory(
-		 HoI4::CultureVoicesMapper({
-			  HoI4::CultureVoicesLink{.voices = {"GER"}, .cultureGroups = {"germanic"}},
-			  HoI4::CultureVoicesLink{.voices = {"AUS", "GER"}, .cultures = {"south_german"}},
-			  HoI4::CultureVoicesLink{.voices = {"MISSING_DLC", "conv_SIA"}, .cultures = {"thai"}},
-			  HoI4::CultureVoicesLink{.voices = {"MISSING_DLC"}, .cultures = {"lao"}},
-		 }),
+	return HoI4::SoundEffectsFactory(HoI4::CultureVoicesMapper(
+													 {
+														  {"south_german", {"AUS", "GER"}},
+														  {"thai", {"MISSING_DLC", "conv_SIA"}},
+														  {"lao", {"MISSING_DLC"}},
+													 },
+													 {{"germanic", {"GER"}}}),
 		 HoI4::Voices{
 			  {"GER",
 					{

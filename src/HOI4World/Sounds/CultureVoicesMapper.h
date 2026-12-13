@@ -4,8 +4,8 @@
 
 
 #include <map>
-#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 
@@ -13,24 +13,20 @@
 namespace HoI4
 {
 
-struct CultureVoicesLink
-{
-	std::vector<std::string> voices;
-	std::set<std::string> cultures;
-	std::set<std::string> cultureGroups;
-};
-
-
 class CultureVoicesMapper
 {
   public:
 	class Factory;
 
 	CultureVoicesMapper() = default;
-	// combines the voices of the links for every culture and culture group they name, without duplicates
-	explicit CultureVoicesMapper(const std::vector<CultureVoicesLink>& links);
+	CultureVoicesMapper(std::map<std::string, std::vector<std::string>> cultures_to_voices,
+		 std::map<std::string, std::vector<std::string>> culture_groups_to_voices):
+		 cultures_to_voices_(std::move(cultures_to_voices)),
+		 culture_groups_to_voices_(std::move(culture_groups_to_voices))
+	{
+	}
 
-	// The voices of every link naming the culture. If none do, the voices of every link naming the culture group.
+	// The voices of the culture. If it has none, the voices of the culture group.
 	[[nodiscard]] std::vector<std::string> getVoices(const std::string& culture, const std::string& cultureGroup) const;
 
   private:

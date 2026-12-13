@@ -2,3 +2,6 @@
 link = { voices = { GER } culture_groups = { germanic } }
 link = { voices = { AUS GER } cultures = { south_german } }
 link = { voices = { SIA conv_SIA } cultures = { thai } culture_groups = { lao_group } }
+link = { voices = { HOL BEL } cultures = { flemish } culture_groups = { beneluxian } }
+link = { voices = { BEL FRA } cultures = { flemish } culture_groups = { beneluxian } }
+link = { cultures = { swiss } }
