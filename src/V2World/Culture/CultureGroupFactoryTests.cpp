@@ -29,3 +29,18 @@ TEST(Vic2World_CultureGroupFactoryTests, ItemsAreImported)
 	ASSERT_TRUE(culture_group.union_tag.has_value());
 	EXPECT_EQ(culture_group.union_tag.value(), "TAG");
 }
+
+
+TEST(Vic2World_CultureGroupFactoryTests, GroupSettingsAreNotImportedAsCultures)
+{
+	std::stringstream input;
+	input << "= {\n";
+	input << "\tleader = european\n";
+	input << "\tunit = european\n";
+	input << "\tis_overseas = no\n";
+	input << "\tculture_one = {}\n";
+	input << "}";
+
+	const auto culture_group = Vic2::CultureGroupFactory().GetCultureGroup(input);
+	EXPECT_THAT(culture_group.cultures, testing::ElementsAre("culture_one"));
+}
