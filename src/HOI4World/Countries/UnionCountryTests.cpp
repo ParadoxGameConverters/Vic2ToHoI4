@@ -33,6 +33,30 @@ TEST(HoI4World_Countries_UnionCountryTests, TagIsFromSourceCountryIfNoMapping)
 }
 
 
+TEST(HoI4World_Countries_UnionCountryTests, HoI4TagIsFromCountryMapping)
+{
+	const auto vic2_country = Vic2::Country::Builder{}.SetTag("TAG").Build();
+	const Vic2::CultureGroups culture_groups;
+	const auto country_mapper = Mappers::CountryMapper::Builder{}.addMapping("TAG", "MAP").Build();
+
+	const HoI4::UnionCountry union_country(*vic2_country, culture_groups, *country_mapper);
+
+	EXPECT_EQ(union_country.GetHoI4Tag(), "MAP");
+}
+
+
+TEST(HoI4World_Countries_UnionCountryTests, HoI4TagIsFromSourceCountryIfNoMapping)
+{
+	const auto vic2_country = Vic2::Country::Builder{}.SetTag("TAG").Build();
+	const Vic2::CultureGroups culture_groups;
+	const auto country_mapper = Mappers::CountryMapper::Builder{}.Build();
+
+	const HoI4::UnionCountry union_country(*vic2_country, culture_groups, *country_mapper);
+
+	EXPECT_EQ(union_country.GetHoI4Tag(), "TAG");
+}
+
+
 TEST(HoI4World_Countries_UnionCountryTests, OldTagIsStored)
 {
 	const auto vic2_country = Vic2::Country::Builder{}.SetTag("TAG").Build();

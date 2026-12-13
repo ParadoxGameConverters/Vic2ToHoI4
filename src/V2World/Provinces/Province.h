@@ -5,6 +5,7 @@
 
 #include "src/V2World/Pops/Pop.h"
 #include "src/V2World/Pops/PopFactory.h"
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -26,6 +27,7 @@ class Province
 	[[nodiscard]] int getPopulation(const std::optional<std::string>& type = {}) const;
 	[[nodiscard]] int getLiteracyWeightedPopulation(const std::optional<std::string>& type = {}) const;
 	[[nodiscard]] double getPercentageWithCultures(const std::set<std::string>& cultures) const;
+	[[nodiscard]] std::map<std::string, int> getPopulationByCulture() const;
 
 	void setOwner(const std::string& _owner) { owner = _owner; }
 	void addCore(const std::string& core) { cores.insert(core); }

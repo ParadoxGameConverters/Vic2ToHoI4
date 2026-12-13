@@ -240,6 +240,7 @@ void HoI4::OutputWorld(const World& world,
 	outputSupplyNodes("output" / outputName, world.getSupplyNodes());
 	outputRailways("output" / outputName, world.getRailways()->GetRailways());
 	outputDecisions(world.getDecisions(), world.getMajorIdeologies(), outputName);
+	outputUnionDecisions(world.getDecisions(), outputName);
 	outputEvents(world.getEvents(), outputName);
 	outputOnActions(world.getOnActions(), world.getMajorIdeologies(), outputName);
 	outputIdeologies(world.getIdeologies(), outputName);
