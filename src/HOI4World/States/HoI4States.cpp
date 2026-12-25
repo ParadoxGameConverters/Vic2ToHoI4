@@ -10,6 +10,7 @@
 #include "src/HOI4World/Map/ImpassableProvinces.h"
 #include "src/HOI4World/Map/Resources.h"
 #include "src/HOI4World/States/HoI4State.h"
+#include "src/HOI4World/States/MajorCultures.h"
 #include "src/HOI4World/States/StateCategories.h"
 #include "src/Mappers/Buildings/LandmarksMapper.h"
 #include "src/Mappers/Country/CountryMapper.h"
@@ -575,6 +576,7 @@ void HoI4::States::addProvincesAndCoresToNewState(State& newState,
 		const auto possibleProvinces = provinceMapper.getHoI4ToVic2ProvinceMapping(province);
 		sourceProvinceNums.insert(possibleProvinces.begin(), possibleProvinces.end());
 	}
+	newState.setMajorCultures(DetermineMajorCultures(sourceProvinceNums, vic2Provinces));
 
 	for (const auto& [Vic2Core, HoI4Core]: possibleCores)
 	{

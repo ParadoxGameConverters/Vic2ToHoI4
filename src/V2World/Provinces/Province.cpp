@@ -59,6 +59,18 @@ double Vic2::Province::getPercentageWithCultures(const std::set<std::string>& cu
 }
 
 
+std::map<std::string, int> Vic2::Province::getPopulationByCulture() const
+{
+	std::map<std::string, int> populationByCulture;
+	for (const auto& pop: pops)
+	{
+		populationByCulture[pop.getCulture()] += pop.getSize();
+	}
+
+	return populationByCulture;
+}
+
+
 constexpr double minimumLiteracyWeighting = 0.1;
 constexpr double literacyWeighting = 0.9;
 int Vic2::Province::calculateLiteracyWeightedPop(const Pop& thePop)

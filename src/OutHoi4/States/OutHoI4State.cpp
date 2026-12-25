@@ -3,6 +3,21 @@
 
 
 
+namespace
+{
+
+void outputMajorCultureFlags(std::ostream& output, const std::set<std::string>& majorCultures)
+{
+	for (const auto& majorCulture: majorCultures)
+	{
+		output << "\t\tset_state_flag = major_culture_" << majorCulture << "_flag\n";
+	}
+}
+
+} // namespace
+
+
+
 void HoI4::outputHoI4State(std::ostream& output, const State& theState, const bool debugEnabled)
 {
 	output << "\n";
@@ -111,6 +126,7 @@ void HoI4::outputHoI4State(std::ostream& output, const State& theState, const bo
 	{
 		output << "\t\tadd_claim_by = " << claim << "\n";
 	}
+	outputMajorCultureFlags(output, theState.getMajorCultures());
 	for (const auto& countryControlledProvinces: theState.getControlledProvinces())
 	{
 		output << "\t\t" << countryControlledProvinces.first << " = {\n";

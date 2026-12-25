@@ -351,6 +351,7 @@ HoI4::World::World(const Vic2::World& sourceWorld,
 		 *events,
 		 getSouthAsianCountries(),
 		 strongestGpNavies);
+	createUnionDecisions();
 	addNeutrality(theConfiguration.getDebug());
 	importCharacters(characterFactory);
 	addLeaders(characterFactory);
@@ -1582,6 +1583,27 @@ void HoI4::World::determineGreatPowers(const Vic2::World& sourceWorld)
 				greatPower->second->setGreatPower();
 			}
 		}
+	}
+}
+
+
+void HoI4::World::createUnionDecisions()
+{
+	Log(LogLevel::Info) << "\tCreating union decisions";
+
+	std::set<std::string> existingTags;
+	for (const auto& tag: countries | std::views::keys)
+	{
+		existingTags.insert(tag);
+	}
+	theDecisions->createUnionDecisions(union_countries_, states->getStates(), existingTags);
+
+	for (const auto& unionCountry: union_countries_)
+	{
+		const auto decisionName = "form_" + unionCountry.GetTag();
+		hoi4Localisations->addDecisionLocalisation(decisionName,
+			 "$form_union_decision$ $" + unionCountry.GetTag() + "_DEF$");
+		hoi4Localisations->addDecisionLocalisation(decisionName + "_desc", "$form_union_decision_desc$");
 	}
 }
 
