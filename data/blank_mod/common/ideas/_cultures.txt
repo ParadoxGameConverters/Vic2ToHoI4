@@ -126,6 +126,12 @@ ideas = {
 			picture = culture_alan
 			modifier = { }
 		}
+		culture_alasiyan = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_phoenician
+			modifier = { }
+		}
 		culture_alaskan = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -252,6 +258,12 @@ ideas = {
 			picture = culture_anglo_saxon
 			modifier = { }
 		}
+		culture_anglo_suebi = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_anglo_saxon
+			modifier = { }
+		}
 		culture_antartique = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -292,6 +304,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_aromanian
+			modifier = { }
+		}
+		culture_arvorigeg = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_arvorigeg
 			modifier = { }
 		}
 		culture_ashkenazi = {
@@ -456,6 +474,18 @@ ideas = {
 			picture = culture_berber
 			modifier = { }
 		}
+		culture_berzanian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_russian
+			modifier = { }
+		}
+		culture_betwani = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_gaulish
+			modifier = { }
+		}
 		culture_bihari = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -588,6 +618,12 @@ ideas = {
 			picture = culture_carthaginian
 			modifier = { }
 		}
+		culture_caspian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_azerbaijani
+			modifier = { }
+		}
 		culture_cat = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -635,6 +671,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_celtic_australian
+			modifier = { }
+		}
+		culture_cenabian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_gaulish
 			modifier = { }
 		}
 		culture_central_algonquian = {
@@ -703,6 +745,12 @@ ideas = {
 			picture = culture_coptic
 			modifier = { }
 		}
+		culture_copts = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_coptic
+			modifier = { }
+		}
 		culture_cree = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -725,6 +773,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_cushitic
+			modifier = { }
+		}
+		culture_cycladic = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_nuragic
 			modifier = { }
 		}
 		culture_czarny = {
@@ -829,6 +883,12 @@ ideas = {
 			picture = GFX_default_fallback_texture # This is Dog
 			modifier = { opinion_gain_monthly_factor = 0.2 }
 		}
+		culture_dom_culture = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_bengali
+			modifier = { }
+		}
 		culture_dongren = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -846,6 +906,12 @@ ideas = {
 				enemy_army_bonus_air_superiority_factor = -0.5
 				ai_get_ally_desire_factor = -100
 			}
+		}
+		culture_dramor = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_dramor
+			modifier = { }
 		}
 		culture_duck_culture = {
 			removal_cost = -1
@@ -916,6 +982,12 @@ ideas = {
 			picture = culture_edo
 			modifier = { }
 		}
+		culture_elamite = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_persian
+			modifier = { }
+		}
 		culture_elephant_culture = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -967,6 +1039,24 @@ ideas = {
 			picture = culture_etrurian
 			modifier = { }
 		}
+		culture_euro_mayan = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_mayan
+			modifier = { }
+		}
+		culture_euro_olmec = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_mayan
+			modifier = { }
+		}
+		culture_euro_tol = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_mayan
+			modifier = { }
+		}
 		culture_euxinian = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -979,6 +1069,12 @@ ideas = {
 			picture = culture_ewe
 			modifier = { }
 		}
+		culture_falan = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_etrurian
+			modifier = { }
+		}
 		culture_falklander = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -989,6 +1085,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_fang
+			modifier = { }
+		}
+		culture_fasenian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_etrurian
 			modifier = { }
 		}
 		culture_fekete = {
@@ -1081,6 +1183,12 @@ ideas = {
 			picture = culture_galatian
 			modifier = { }
 		}
+		culture_galatian_celtic = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_gaulish
+			modifier = { }
+		}
 		culture_galician = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -1091,6 +1199,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_garanian
+			modifier = { }
+		}
+		culture_gaul = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_gaulish
 			modifier = { }
 		}
 		culture_gaulish = {
@@ -1127,6 +1241,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_getian
+			modifier = { }
+		}
+		culture_ghasettian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_gaulish
 			modifier = { }
 		}
 		culture_gothic = {
@@ -1195,6 +1315,12 @@ ideas = {
 			picture = culture_gur
 			modifier = { }
 		}
+		culture_gutian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_luwian
+			modifier = { }
+		}
 		culture_guyanese = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -1223,6 +1349,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_harpeian
+			modifier = { }
+		}
+		culture_hatti = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_luwian
 			modifier = { }
 		}
 		culture_hausa = {
@@ -1267,6 +1399,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_hilterian
+			modifier = { }
+		}
+		culture_hindustani_proper = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_bengali
 			modifier = { }
 		}
 		culture_hittite_american = {
@@ -1344,6 +1482,12 @@ ideas = {
 			picture = culture_hunsrik
 			modifier = { }
 		}
+		culture_hurrian_culture = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_luwian
+			modifier = { }
+		}
 		culture_hvitrduptling = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -1384,6 +1528,24 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_incacunapic
+			modifier = { }
+		}
+		culture_indo_germanic = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_frankish
+			modifier = { }
+		}
+		culture_indo_parthian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_persian
+			modifier = { }
+		}
+		culture_indo_scythian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_persian
 			modifier = { }
 		}
 		culture_inuit = {
@@ -1464,6 +1626,12 @@ ideas = {
 			picture = culture_je
 			modifier = { }
 		}
+		culture_jerusalemer = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_jerusalemer
+			modifier = { }
+		}
 		culture_jizni = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -1522,6 +1690,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_karen
+			modifier = { }
+		}
+		culture_karthazian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_etrurian
 			modifier = { }
 		}
 		culture_kashmiri = {
@@ -1596,6 +1770,12 @@ ideas = {
 			picture = culture_kirgiz
 			modifier = { }
 		}
+		culture_kizzuwatnan = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_luwian
+			modifier = { }
+		}
 		culture_kleinvenedig = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -1638,6 +1818,12 @@ ideas = {
 			picture = culture_kujaanan
 			modifier = { }
 		}
+		culture_kulfoldi = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_kulfoldi
+			modifier = { }
+		}
 		culture_kurdish = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -1666,6 +1852,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_laessin
+			modifier = { }
+		}
+		culture_lanistian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_etrurian
 			modifier = { }
 		}
 		culture_lao = {
@@ -1974,6 +2166,12 @@ ideas = {
 			picture = culture_min
 			modifier = { }
 		}
+		culture_minoan = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_nuragic
+			modifier = { }
+		}
 		culture_misrayim = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -2052,6 +2250,12 @@ ideas = {
 			picture = culture_mustvalge
 			modifier = { }
 		}
+		culture_mutnian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_etrurian
+			modifier = { }
+		}
 		culture_mysehi = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -2118,6 +2322,24 @@ ideas = {
 			picture = culture_nehwaustronijaz
 			modifier = { }
 		}
+		culture_nemedian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_anatolian
+			modifier = { }
+		}
+		culture_neo_hyksos = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_phoenician
+			modifier = { }
+		}
+		culture_neo_mitanni = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_bihari
+			modifier = { }
+		}
 		culture_neokosmi = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -2134,6 +2356,18 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_nepali
+			modifier = { }
+		}
+		culture_nerian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_etrurian
+			modifier = { }
+		}
+		culture_neteotoquiliztlitekatl = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_nahua
 			modifier = { }
 		}
 		culture_newswiss = {
@@ -2158,6 +2392,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_nilotic
+			modifier = { }
+		}
+		culture_niwt_ipt = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_coptic
 			modifier = { }
 		}
 		culture_noric = {
@@ -2274,6 +2514,18 @@ ideas = {
 			picture = culture_occitan
 			modifier = { }
 		}
+		culture_olbian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_romanian
+			modifier = { }
+		}
+		culture_old_burgundian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_frankish
+			modifier = { }
+		}
 		culture_old_italian_african = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -2308,6 +2560,18 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_oldspain
+			modifier = { }
+		}
+		culture_olovian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_western_slavic
+			modifier = { }
+		}
+		culture_oltremare = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_oltremare
 			modifier = { }
 		}
 		culture_ontustik = {
@@ -2352,6 +2616,12 @@ ideas = {
 			picture = culture_ovimbundu
 			modifier = { }
 		}
+		culture_palmyrene = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_latin
+			modifier = { }
+		}
 		culture_panjabi = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -2376,10 +2646,22 @@ ideas = {
 			picture = culture_pecheneg
 			modifier = { }
 		}
+		culture_pelasgian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_nuragic
+			modifier = { }
+		}
 		culture_penutian = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_penutian
+			modifier = { }
+		}
+		culture_per_sheklesh = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_anatolian
 			modifier = { }
 		}
 		culture_persian = {
@@ -2440,6 +2722,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_plains_algonquian
+			modifier = { }
+		}
+		culture_plashurii = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_gaulish
 			modifier = { }
 		}
 		culture_platinean = {
@@ -2521,6 +2809,12 @@ ideas = {
 			picture = culture_punic_australian
 			modifier = { }
 		}
+		culture_pyu = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_burmese
+			modifier = { }
+		}
 		culture_qalindigi = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -2533,6 +2827,12 @@ ideas = {
 			picture = culture_quechua
 			modifier = { }
 		}
+		culture_qutumi = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_etrurian
+			modifier = { }
+		}
 		culture_raudhskogarling = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -2543,6 +2843,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_rajput
+			modifier = { }
+		}
+		culture_red_panda = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_cat
 			modifier = { }
 		}
 		culture_redwoodian = {
@@ -2567,6 +2873,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_romanian
+			modifier = { }
+		}
+		culture_romanoindian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_latin
 			modifier = { }
 		}
 		culture_ruanda = {
@@ -2621,6 +2933,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_sarmatian
+			modifier = { }
+		}
+		culture_sazlei = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_etrurian
 			modifier = { }
 		}
 		culture_schwarzreicher = {
@@ -2821,6 +3139,12 @@ ideas = {
 			picture = culture_spanish
 			modifier = { }
 		}
+		culture_strombian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_western_slavic
+			modifier = { }
+		}
 		culture_sudanese = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -2849,6 +3173,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_sukuma
+			modifier = { }
+		}
+		culture_sumerian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_assyrian
 			modifier = { }
 		}
 		culture_sureno = {
@@ -3049,6 +3379,12 @@ ideas = {
 			picture = culture_trattoloyan
 			modifier = { }
 		}
+		culture_trojan = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_lydian
+			modifier = { }
+		}
 		culture_tswana = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -3059,6 +3395,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_tuareg
+			modifier = { }
+		}
+		culture_tulari = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_etrurian
 			modifier = { }
 		}
 		culture_tupi = {
@@ -3109,6 +3451,12 @@ ideas = {
 			picture = culture_ubangian
 			modifier = { }
 		}
+		culture_ugaritic = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_phoenician
+			modifier = { }
+		}
 		culture_ugrian = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -3131,6 +3479,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_ukrainian
+			modifier = { }
+		}
+		culture_ultramar = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_ultramar
 			modifier = { }
 		}
 		culture_undead = {
@@ -3189,6 +3543,12 @@ ideas = {
 			picture = culture_vandal
 			modifier = { }
 		}
+		culture_vapian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_russian
+			modifier = { }
+		}
 		culture_varangian = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -3231,10 +3591,22 @@ ideas = {
 			picture = culture_vietnamese
 			modifier = { }
 		}
+		culture_vinetan = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_gaulish
+			modifier = { }
+		}
 		culture_vinlander = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_vinlander
+			modifier = { }
+		}
+		culture_vinolan = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_western_slavic
 			modifier = { }
 		}
 		culture_virshjuros = {
@@ -3285,6 +3657,12 @@ ideas = {
 			picture = culture_western_slavic
 			modifier = { }
 		}
+		culture_wigazan = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_frankish
+			modifier = { }
+		}
 		culture_wolof = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
@@ -3327,10 +3705,22 @@ ideas = {
 			picture = culture_yankee
 			modifier = { }
 		}
+		culture_yankuisemanatekatl = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_nahua
+			modifier = { }
+		}
 		culture_yao = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_yao
+			modifier = { }
+		}
+		culture_yarkamii = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_anatolian
 			modifier = { }
 		}
 		culture_ychibarku = {
@@ -3427,6 +3817,12 @@ ideas = {
 			removal_cost = -1
 			allowed = { always = no } allowed_civil_war = { always = yes }
 			picture = culture_zulu
+			modifier = { }
+		}
+		culture_zvejian = {
+			removal_cost = -1
+			allowed = { always = no } allowed_civil_war = { always = yes }
+			picture = culture_latvian
 			modifier = { }
 		}
 	}
