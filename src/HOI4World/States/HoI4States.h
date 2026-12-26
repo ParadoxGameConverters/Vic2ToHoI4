@@ -81,7 +81,7 @@ class States: commonItems::parser
 		 const std::vector<std::shared_ptr<Country>>& greatPowers);
 	void addLandmarks(const Mappers::LandmarksMapper& landmarksMapper);
 	void convertResources(const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries,
-		 resourcesOptions resourcesOption);
+		 resourcesOptions resources_option);
 	void putIndustryInStates(const std::map<std::string, double>& factoryWorkerRatios,
 		 const CoastalProvinces& theCoastalProvinces,
 		 const Configuration& theConfiguration);

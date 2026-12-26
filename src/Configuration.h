@@ -31,7 +31,7 @@ enum class removeCoresOptions
 
 enum class resourcesOptions
 {
-	vanilla,
+	all,
 	converted,
 	scaled
 };
@@ -85,7 +85,7 @@ class Configuration
 	bool debug = false;
 	removeCoresOptions removeCores = removeCoresOptions::remove_accepted_culture_by_owner;
 	bool createFactions = true;
-	resourcesOptions resources = resourcesOptions::vanilla;
+	resourcesOptions resources = resourcesOptions::converted;
 	float percentOfCommanders = 0.05F;
 
 	// set later

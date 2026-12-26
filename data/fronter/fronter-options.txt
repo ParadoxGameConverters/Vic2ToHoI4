@@ -176,16 +176,16 @@ option = {
 	tooltip = RESOURCESTIP
 	radioSelector = {
 		radioOption = {
-			name = vanilla
-			displayName = RESOURCESVANILLA
-			tooltip = RESOURCESVANILLATIP
-			default = true
+			name = all
+			displayName = RESOURCESALL
+			tooltip = RESOURCESALLTIP
+			default = false
 		}
 		radioOption = {
 			name = converted
 			displayName = RESOURCESCONVERTED
 			tooltip = RESOURCESCONVERTEDTIP
-			default = false
+			default = true
 		}
 		radioOption = {
 			name = scaled

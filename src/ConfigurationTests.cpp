@@ -902,19 +902,20 @@ TEST(ConfigurationTests, RemoveCoresCanBeSetToRemoveNone)
 }
 
 
-TEST(ConfigurationTests, ResourcesDefaultToVanilla)
+TEST(ConfigurationTests, ResourcesDefaultToConverted)
 {
 	std::stringstream input;
 	const commonItems::ConverterVersion converterVersion;
 	const auto theConfiguration = Configuration::Factory().importConfiguration(input, converterVersion);
 
-	ASSERT_EQ(resourcesOptions::vanilla, theConfiguration->getResources());
+	ASSERT_EQ(resourcesOptions::converted, theConfiguration->getResources());
 }
 
 
 TEST(ConfigurationTests, ResourcesCanBeSetToConverted)
 {
 	std::stringstream input;
+	input << "resources = \"scaled\"\n";
 	input << R"(resources = "converted")";
 	const commonItems::ConverterVersion converterVersion;
 	const auto theConfiguration = Configuration::Factory().importConfiguration(input, converterVersion);
@@ -934,15 +935,14 @@ TEST(ConfigurationTests, ResourcesCanBeSetToScaled)
 }
 
 
-TEST(ConfigurationTests, ResourcesCanBeSetToVanilla)
+TEST(ConfigurationTests, ResourcesCanBeSetToAll)
 {
 	std::stringstream input;
-	input << "resources = \"scaled\"\n";
-	input << R"(resources = "vanilla")";
+	input << R"(resources = "all")";
 	const commonItems::ConverterVersion converterVersion;
 	const auto theConfiguration = Configuration::Factory().importConfiguration(input, converterVersion);
 
-	ASSERT_EQ(resourcesOptions::vanilla, theConfiguration->getResources());
+	ASSERT_EQ(resourcesOptions::all, theConfiguration->getResources());
 }
 
 

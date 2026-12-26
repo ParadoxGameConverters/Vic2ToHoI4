@@ -212,20 +212,20 @@ Configuration::Factory::Factory()
 	});
 	registerKeyword("resources", [this](std::istream& theStream) {
 		const commonItems::singleString resourcesValue(theStream);
-		if (resourcesValue.getString() == "converted")
+		if (resourcesValue.getString() == "all")
 		{
-			configuration->resources = resourcesOptions::converted;
-			Log(LogLevel::Info) << "\tResources are converted from the technologies of the owners";
+			configuration->resources = resourcesOptions::all;
+			Log(LogLevel::Info) << "\tEvery country gets all of its resources";
 		}
 		else if (resourcesValue.getString() == "scaled")
 		{
 			configuration->resources = resourcesOptions::scaled;
-			Log(LogLevel::Info) << "\tResources are the default ones, scaled by the technologies of the owners";
+			Log(LogLevel::Info) << "\tEvery country gets some of its resources, and more with better technologies";
 		}
-		else // if (resourcesValue.getString() == "vanilla")
+		else // if (resourcesValue.getString() == "converted")
 		{
-			configuration->resources = resourcesOptions::vanilla;
-			Log(LogLevel::Info) << "\tResources are the default ones";
+			configuration->resources = resourcesOptions::converted;
+			Log(LogLevel::Info) << "\tCountries get their resources from their technologies";
 		}
 	});
 	registerKeyword("percent_of_commanders", [this](std::istream& theStream) {
