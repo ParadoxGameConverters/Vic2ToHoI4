@@ -50,7 +50,6 @@
  _sudeten_:0 "Demande Territoire [$TARGET.GetDuDelaDelNP] [$TARGET.GetName]"
  _finish_:0 "Le sort [$TARGET.GetDuDelaDelNP] [$TARGET.GetName]"
  NeighborWar:0 "Guerre avec [$TARGET.GetLeLaLNP] [$TARGET.GetName]"
- _Summit:0 "Appel pour le Sommet [$TARGET.GetAdjFS]"
  Alliance_:0 "Alliance avec [$TARGET.GetLeLaLNP] [$TARGET.GetName]"
  GPWar:0 "Guerre avec [$TARGET.GetLeLaLNP] [$TARGET.GetName]"
  War_with:0 "Guerre avec [$TARGET.GetLeLaLNP] [$TARGET.GetName]"

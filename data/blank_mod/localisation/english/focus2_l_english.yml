@@ -86,8 +86,6 @@
  _finish__desc:0 "[$TARGET.GetName] has demonstrated its inferiority. We should move in to finish them off."
  NeighborWar:0 "War with [$TARGET.GetName]"
  NeighborWar_desc:0 "[$TARGET.GetName] looks pretty weak at the moment. Now seems like a good time to settle our differences - on the battlefield."
- _Summit:0 "Call for the $TARGET Summit"
- _Summit_desc:0 "There are $TARGET countries willing to form a mutual protection pact."
  Alliance_:0 "Alliance with [$TARGET.GetName]"
  Alliance__desc:0 "[$TARGET.GetName] is our natural ally. We should send them a proposal to formalize our good relations."
  GPWar:0 "War with [$TARGET.GetName]"
