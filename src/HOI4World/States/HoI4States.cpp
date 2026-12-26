@@ -576,7 +576,7 @@ void HoI4::States::addProvincesAndCoresToNewState(State& newState,
 		const auto possibleProvinces = provinceMapper.getHoI4ToVic2ProvinceMapping(province);
 		sourceProvinceNums.insert(possibleProvinces.begin(), possibleProvinces.end());
 	}
-	newState.setMajorCultures(DetermineMajorCultures(sourceProvinceNums, vic2Provinces));
+	newState.setMajorCultures(DetermineMajorCulturesInState(sourceProvinceNums, vic2Provinces));
 
 	for (const auto& [Vic2Core, HoI4Core]: possibleCores)
 	{

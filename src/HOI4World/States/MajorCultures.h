@@ -15,7 +15,7 @@ namespace HoI4
 {
 
 // A culture is major in a state when at least a quarter of the people in the state's source provinces belong to it
-[[nodiscard]] std::set<std::string> DetermineMajorCultures(const std::set<int>& source_province_numbers,
+[[nodiscard]] std::set<std::string> DetermineMajorCulturesInState(const std::set<int>& source_province_numbers,
 	 const std::map<int, std::shared_ptr<Vic2::Province>>& source_provinces);
 
 } // namespace HoI4

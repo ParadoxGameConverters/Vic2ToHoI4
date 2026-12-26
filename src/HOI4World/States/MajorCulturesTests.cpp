@@ -13,7 +13,7 @@ using Vic2::PopOptions;
 
 TEST(HoI4World_States_MajorCulturesTests, NoProvincesGiveNoMajorCultures)
 {
-	EXPECT_TRUE(HoI4::DetermineMajorCultures({}, {}).empty());
+	EXPECT_TRUE(HoI4::DetermineMajorCulturesInState({}, {}).empty());
 }
 
 
@@ -22,7 +22,7 @@ TEST(HoI4World_States_MajorCulturesTests, ProvincesWithoutPopsGiveNoMajorCulture
 	const std::map<int, std::shared_ptr<Vic2::Province>> source_provinces{
 		 {1, Vic2::Province::Builder().setNumber(1).build()}};
 
-	EXPECT_TRUE(HoI4::DetermineMajorCultures({1}, source_provinces).empty());
+	EXPECT_TRUE(HoI4::DetermineMajorCulturesInState({1}, source_provinces).empty());
 }
 
 
@@ -37,7 +37,7 @@ TEST(HoI4World_States_MajorCulturesTests, CulturesWithAtLeastAQuarterOfThePeople
 					Pop(PopOptions{.type = "farmers", .culture = "tiny_culture", .size = 1})})
 			  .build()}};
 
-	EXPECT_THAT(HoI4::DetermineMajorCultures({1}, source_provinces),
+	EXPECT_THAT(HoI4::DetermineMajorCulturesInState({1}, source_provinces),
 		 testing::UnorderedElementsAre("big_culture", "quarter_culture"));
 }
 
@@ -48,15 +48,16 @@ TEST(HoI4World_States_MajorCulturesTests, PeopleAreCountedAcrossAllSourceProvinc
 		 {1,
 			  Vic2::Province::Builder()
 					.setNumber(1)
-					.setPops({Pop(PopOptions{.type = "farmers", .culture = "first_culture", .size = 900})})
+					.setPops({Pop(PopOptions{.type = "farmers", .culture = "first_culture", .size = 500})})
 					.build()},
 		 {2,
 			  Vic2::Province::Builder()
 					.setNumber(2)
-					.setPops({Pop(PopOptions{.type = "farmers", .culture = "second_culture", .size = 100})})
+					.setPops({Pop(PopOptions{.type = "farmers", .culture = "second_culture", .size = 500})})
 					.build()}};
 
-	EXPECT_THAT(HoI4::DetermineMajorCultures({1, 2}, source_provinces), testing::UnorderedElementsAre("first_culture"));
+	EXPECT_THAT(HoI4::DetermineMajorCulturesInState({1, 2}, source_provinces),
+		 testing::UnorderedElementsAre("first_culture", "second_culture"));
 }
 
 
@@ -68,5 +69,5 @@ TEST(HoI4World_States_MajorCulturesTests, MissingSourceProvincesAreSkipped)
 			  .setPops({Pop(PopOptions{.type = "farmers", .culture = "culture", .size = 100})})
 			  .build()}};
 
-	EXPECT_THAT(HoI4::DetermineMajorCultures({1, 2}, source_provinces), testing::UnorderedElementsAre("culture"));
+	EXPECT_THAT(HoI4::DetermineMajorCulturesInState({1, 2}, source_provinces), testing::UnorderedElementsAre("culture"));
 }

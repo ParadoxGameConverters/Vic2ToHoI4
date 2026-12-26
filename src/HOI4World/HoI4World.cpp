@@ -473,9 +473,10 @@ void HoI4::World::convertCountries(const Vic2::World& sourceWorld,
 		HoI4::UnionCountry union_country(source_union_country, culture_groups, *countryMap);
 		union_countries_.push_back(union_country);
 
-		if (const auto& country_itr = countries.find(union_country.GetTag().substr(0, 3)); country_itr != countries.end())
+		if (const auto& country_itr = countries.find(union_country.GetUnionTag().substr(0, 3));
+			 country_itr != countries.end())
 		{
-			country_itr->second->SetUnionCountryTag(union_country.GetTag());
+			country_itr->second->SetUnionCountryTag(union_country.GetUnionTag());
 		}
 	}
 }
@@ -601,7 +602,7 @@ void HoI4::World::convertCountryNames(const Vic2::Localisations& vic2Localisatio
 	}
 	for (const auto& country: union_countries_)
 	{
-		hoi4Localisations->createCountryLocalisations(std::make_pair(country.GetOldTag(), country.GetTag()),
+		hoi4Localisations->createCountryLocalisations(std::make_pair(country.GetOldTag(), country.GetUnionTag()),
 			 *countryNameMapper,
 			 ideologies->getMajorIdeologies(),
 			 vic2Localisations,
@@ -1600,9 +1601,9 @@ void HoI4::World::createUnionDecisions()
 
 	for (const auto& unionCountry: union_countries_)
 	{
-		const auto decisionName = "form_" + unionCountry.GetTag();
+		const auto decisionName = "form_" + unionCountry.GetUnionTag();
 		hoi4Localisations->addDecisionLocalisation(decisionName,
-			 "$form_union_decision$ $" + unionCountry.GetTag() + "_DEF$");
+			 "$form_union_decision$ $" + unionCountry.GetUnionTag() + "_DEF$");
 		hoi4Localisations->addDecisionLocalisation(decisionName + "_desc", "$form_union_decision_desc$");
 	}
 }

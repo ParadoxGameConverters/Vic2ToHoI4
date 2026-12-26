@@ -7,37 +7,24 @@
 namespace
 {
 
-constexpr int kUnionStatesNumerator = 3;
-constexpr int kUnionStatesDenominator = 4;
-
-
-void outputMajorCultureFlags(std::ostream& output, const HoI4::UnionCountry& union_country, const std::string& indent)
-{
-	for (const auto& culture: union_country.GetCultures())
-	{
-		output << indent << "has_state_flag = major_culture_" << culture << "_flag\n";
-	}
-}
-
-
-void outputVisible(std::ostream& output, const HoI4::UnionCountry& union_country)
+void outputVisible(std::ostream& output, const std::set<std::string>& cultures, const std::string& union_tag)
 {
 	output << "\tvisible = {\n";
 	output << "\t\t\tOR = {\n";
-	for (const auto& culture: union_country.GetCultures())
+	for (const auto& culture: cultures)
 	{
 		output << "\t\t\t\thas_idea = culture_" << culture << "\n";
 	}
 	output << "\t\t\t}\n";
-	output << "\t\t\tNOT = { has_cosmetic_tag = " << union_country.GetTag() << " }\n";
+	output << "\t\t\tNOT = { has_cosmetic_tag = " << union_tag << " }\n";
 	output << "\t\t}\n";
 }
 
 
-int getNeededStates(const std::set<int>& union_states)
+int getNumberOfNeededStates(const std::set<int>& union_states)
 {
-	return (static_cast<int>(union_states.size()) * kUnionStatesNumerator + kUnionStatesDenominator - 1) /
-			 kUnionStatesDenominator;
+	constexpr float kUnionStatesMultiplier = 0.75F;
+	return static_cast<int>(static_cast<float>(union_states.size() + 1) * kUnionStatesMultiplier);
 }
 
 
@@ -48,7 +35,7 @@ void outputAvailable(std::ostream& output,
 {
 	output << "\tavailable = {\n";
 	output << "\t\t\tNOT = {\n";
-	output << "\t\t\t\tany_other_country = { has_cosmetic_tag = " << union_country.GetTag() << " }\n";
+	output << "\t\t\t\tany_other_country = { has_cosmetic_tag = " << union_country.GetUnionTag() << " }\n";
 	output << "\t\t\t}\n";
 	if (hoi4_tag_exists)
 	{
@@ -57,7 +44,7 @@ void outputAvailable(std::ostream& output,
 	output << "\t\t\tcustom_trigger_tooltip = {\n";
 	output << "\t\t\t\ttooltip = form_union_states_tt\n";
 	output << "\t\t\t\tcount_triggers = {\n";
-	output << "\t\t\t\t\tamount = " << getNeededStates(union_states) << "\n";
+	output << "\t\t\t\t\tamount = " << getNumberOfNeededStates(union_states) << "\n";
 	for (const auto& state_id: union_states)
 	{
 		output << "\t\t\t\t\t" << state_id << " = { is_controlled_by = ROOT }\n";
@@ -68,26 +55,35 @@ void outputAvailable(std::ostream& output,
 }
 
 
-void outputHighlightStates(std::ostream& output, const HoI4::UnionCountry& union_country)
+void outputMajorCultureFlags(std::ostream& output, const std::set<std::string>& cultures, const std::string& indent)
+{
+	for (const auto& culture: cultures)
+	{
+		output << indent << "has_state_flag = major_culture_" << culture << "_flag\n";
+	}
+}
+
+
+void outputHighlightStates(std::ostream& output, const std::set<std::string>& cultures)
 {
 	output << "\thighlight_states = {\n";
 	output << "\t\t\thighlight_states_trigger = {\n";
 	output << "\t\t\t\tOR = {\n";
-	outputMajorCultureFlags(output, union_country, "\t\t\t\t\t");
+	outputMajorCultureFlags(output, cultures, "\t\t\t\t\t");
 	output << "\t\t\t\t}\n";
 	output << "\t\t\t}\n";
 	output << "\t\t}\n";
 }
 
 
-void outputCompleteEffect(std::ostream& output, const HoI4::UnionCountry& union_country)
+void outputCompleteEffect(std::ostream& output, const std::set<std::string>& cultures, const std::string& union_tag)
 {
 	output << "\tcomplete_effect = {\n";
-	output << "\t\t\tset_cosmetic_tag = " << union_country.GetTag() << "\n";
+	output << "\t\t\tset_cosmetic_tag = " << union_tag << "\n";
 	output << "\t\t\tevery_state = {\n";
 	output << "\t\t\t\tlimit = {\n";
 	output << "\t\t\t\t\tOR = {\n";
-	outputMajorCultureFlags(output, union_country, "\t\t\t\t\t\t");
+	outputMajorCultureFlags(output, cultures, "\t\t\t\t\t\t");
 	output << "\t\t\t\t\t}\n";
 	output << "\t\t\t\t}\n";
 	output << "\t\t\t\tadd_core_of = ROOT\n";
@@ -113,7 +109,7 @@ void HoI4::UnionDecisions::updateDecisions(const std::vector<UnionCountry>& unio
 		{
 			continue;
 		}
-		const auto union_states = GetUnionStates(union_country, states);
+		const auto union_states = IdentifyUnionStates(union_country.GetCultures(), states);
 		if (union_states.empty())
 		{
 			continue;
@@ -131,14 +127,14 @@ void HoI4::UnionDecisions::updateDecisions(const std::vector<UnionCountry>& unio
 }
 
 
-std::set<int> HoI4::GetUnionStates(const UnionCountry& union_country, const std::map<int, State>& states)
+std::set<int> HoI4::IdentifyUnionStates(const std::set<std::string>& union_cultures, const std::map<int, State>& states)
 {
 	std::set<int> union_states;
 	for (const auto& [state_id, state]: states)
 	{
 		for (const auto& major_culture: state.getMajorCultures())
 		{
-			if (union_country.GetCultures().contains(major_culture))
+			if (union_cultures.contains(major_culture))
 			{
 				union_states.insert(state_id);
 				break;
@@ -163,16 +159,16 @@ HoI4::decision HoI4::CreateUnionDecision(const UnionCountry& union_country,
 		input << "\t\t\tNOT = { original_tag = " << union_country.GetHoI4Tag() << " }\n";
 		input << "\t\t}\n";
 	}
-	outputVisible(input, union_country);
+	outputVisible(input, union_country.GetCultures(), union_country.GetUnionTag());
 	outputAvailable(input, union_country, union_states, hoi4_tag_exists);
-	outputHighlightStates(input, union_country);
+	outputHighlightStates(input, union_country.GetCultures());
 	input << "\tfire_only_once = yes\n";
 	input << "\tcost = 50\n";
-	outputCompleteEffect(input, union_country);
+	outputCompleteEffect(input, union_country.GetCultures(), union_country.GetUnionTag());
 	input << "\tai_will_do = {\n";
 	input << "\t\t\tbase = 10\n";
 	input << "\t\t}\n";
 	input << "}";
 
-	return {"form_" + union_country.GetTag(), input};
+	return {"form_" + union_country.GetUnionTag(), input};
 }

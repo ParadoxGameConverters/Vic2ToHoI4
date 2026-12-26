@@ -40,90 +40,146 @@ HoI4::State CreateState(int state_id, const std::set<std::string>& major_culture
 
 TEST(HoI4World_Decisions_UnionDecisionsTests, UnionStatesHaveAMajorUnionCulture)
 {
-	const auto union_country = CreateUnionCountry({"culture_one", "culture_two"});
 	const std::map<int, HoI4::State> states{{1, CreateState(1, {"culture_one"})},
 		 {2, CreateState(2, {"other_culture", "culture_two"})},
 		 {3, CreateState(3, {"other_culture"})},
 		 {4, CreateState(4, {})}};
 
-	EXPECT_THAT(HoI4::GetUnionStates(union_country, states), testing::ElementsAre(1, 2));
+	EXPECT_THAT(HoI4::IdentifyUnionStates({"culture_one", "culture_two"}, states), testing::ElementsAre(1, 2));
 }
 
 
-TEST(HoI4World_Decisions_UnionDecisionsTests, UnionDecisionNeedsThreeQuartersOfUnionStates)
+TEST(HoI4World_Decisions_UnionDecisionsTests, OneUnionStateIsNeededOfOne)
 {
-	const auto union_country = CreateUnionCountry({"culture_one", "culture_two"});
+	const auto union_country = CreateUnionCountry({"culture_one"});
+
+	std::stringstream output;
+	output << HoI4::CreateUnionDecision(union_country, {1}, true);
+
+	std::stringstream expected;
+	expected << "\t\t\t\tcount_triggers = {\n";
+	expected << "\t\t\t\t\tamount = 1\n";
+	expected << "\t\t\t\t\t1 = { is_controlled_by = ROOT }\n";
+	expected << "\t\t\t\t}\n";
+	EXPECT_THAT(output.str(), testing::HasSubstr(expected.str()));
+}
+
+
+TEST(HoI4World_Decisions_UnionDecisionsTests, ThreeUnionStatesAreNeededOfFour)
+{
+	const auto union_country = CreateUnionCountry({"culture_one"});
+
+	std::stringstream output;
+	output << HoI4::CreateUnionDecision(union_country, {1, 2, 3, 4}, true);
+
+	std::stringstream expected;
+	expected << "\t\t\t\tcount_triggers = {\n";
+	expected << "\t\t\t\t\tamount = 3\n";
+	expected << "\t\t\t\t\t1 = { is_controlled_by = ROOT }\n";
+	expected << "\t\t\t\t\t2 = { is_controlled_by = ROOT }\n";
+	expected << "\t\t\t\t\t3 = { is_controlled_by = ROOT }\n";
+	expected << "\t\t\t\t\t4 = { is_controlled_by = ROOT }\n";
+	expected << "\t\t\t\t}\n";
+	EXPECT_THAT(output.str(), testing::HasSubstr(expected.str()));
+}
+
+
+TEST(HoI4World_Decisions_UnionDecisionsTests, FourUnionStatesAreNeededOfFive)
+{
+	const auto union_country = CreateUnionCountry({"culture_one"});
 
 	std::stringstream output;
 	output << HoI4::CreateUnionDecision(union_country, {1, 2, 3, 4, 5}, true);
 
-	std::stringstream expected_output;
-	expected_output << "\n";
-	expected_output << "\tform_HOI_union = {\n";
-	expected_output << "\n";
-	expected_output << "\t\ticon = generic_nationalism\n";
-	expected_output << "\n";
-	expected_output << "\t\tallowed = {\n";
-	expected_output << "\t\t\tNOT = { original_tag = HOI }\n";
-	expected_output << "\t\t}\n";
-	expected_output << "\n";
-	expected_output << "\t\thighlight_states = {\n";
-	expected_output << "\t\t\thighlight_states_trigger = {\n";
-	expected_output << "\t\t\t\tOR = {\n";
-	expected_output << "\t\t\t\t\thas_state_flag = major_culture_culture_one_flag\n";
-	expected_output << "\t\t\t\t\thas_state_flag = major_culture_culture_two_flag\n";
-	expected_output << "\t\t\t\t}\n";
-	expected_output << "\t\t\t}\n";
-	expected_output << "\t\t}\n";
-	expected_output << "\n";
-	expected_output << "\t\tavailable = {\n";
-	expected_output << "\t\t\tNOT = {\n";
-	expected_output << "\t\t\t\tany_other_country = { has_cosmetic_tag = HOI_union }\n";
-	expected_output << "\t\t\t}\n";
-	expected_output << "\t\t\tHOI = { exists = no }\n";
-	expected_output << "\t\t\tcustom_trigger_tooltip = {\n";
-	expected_output << "\t\t\t\ttooltip = form_union_states_tt\n";
-	expected_output << "\t\t\t\tcount_triggers = {\n";
-	expected_output << "\t\t\t\t\tamount = 4\n";
-	expected_output << "\t\t\t\t\t1 = { is_controlled_by = ROOT }\n";
-	expected_output << "\t\t\t\t\t2 = { is_controlled_by = ROOT }\n";
-	expected_output << "\t\t\t\t\t3 = { is_controlled_by = ROOT }\n";
-	expected_output << "\t\t\t\t\t4 = { is_controlled_by = ROOT }\n";
-	expected_output << "\t\t\t\t\t5 = { is_controlled_by = ROOT }\n";
-	expected_output << "\t\t\t\t}\n";
-	expected_output << "\t\t\t}\n";
-	expected_output << "\t\t}\n";
-	expected_output << "\n";
-	expected_output << "\t\tvisible = {\n";
-	expected_output << "\t\t\tOR = {\n";
-	expected_output << "\t\t\t\thas_idea = culture_culture_one\n";
-	expected_output << "\t\t\t\thas_idea = culture_culture_two\n";
-	expected_output << "\t\t\t}\n";
-	expected_output << "\t\t\tNOT = { has_cosmetic_tag = HOI_union }\n";
-	expected_output << "\t\t}\n";
-	expected_output << "\n";
-	expected_output << "\t\tfire_only_once = yes\n";
-	expected_output << "\n";
-	expected_output << "\t\tcost = 50\n";
-	expected_output << "\n";
-	expected_output << "\t\tcomplete_effect = {\n";
-	expected_output << "\t\t\tset_cosmetic_tag = HOI_union\n";
-	expected_output << "\t\t\tevery_state = {\n";
-	expected_output << "\t\t\t\tlimit = {\n";
-	expected_output << "\t\t\t\t\tOR = {\n";
-	expected_output << "\t\t\t\t\t\thas_state_flag = major_culture_culture_one_flag\n";
-	expected_output << "\t\t\t\t\t\thas_state_flag = major_culture_culture_two_flag\n";
-	expected_output << "\t\t\t\t\t}\n";
-	expected_output << "\t\t\t\t}\n";
-	expected_output << "\t\t\t\tadd_core_of = ROOT\n";
-	expected_output << "\t\t\t}\n";
-	expected_output << "\t\t}\n";
-	expected_output << "\n";
-	expected_output << "\t\tai_will_do = {\n";
-	expected_output << "\t\t\tbase = 10\n";
-	expected_output << "\t\t}\n";
-	expected_output << "\t}";
-	EXPECT_EQ(output.str(), expected_output.str());
+	std::stringstream expected;
+	expected << "\t\t\t\tcount_triggers = {\n";
+	expected << "\t\t\t\t\tamount = 4\n";
+	expected << "\t\t\t\t\t1 = { is_controlled_by = ROOT }\n";
+	expected << "\t\t\t\t\t2 = { is_controlled_by = ROOT }\n";
+	expected << "\t\t\t\t\t3 = { is_controlled_by = ROOT }\n";
+	expected << "\t\t\t\t\t4 = { is_controlled_by = ROOT }\n";
+	expected << "\t\t\t\t\t5 = { is_controlled_by = ROOT }\n";
+	expected << "\t\t\t\t}\n";
+	EXPECT_THAT(output.str(), testing::HasSubstr(expected.str()));
+}
+
+
+TEST(HoI4World_Decisions_UnionDecisionsTests, UnionDecisionIsVisibleToCountriesOfUnionCulturesUntilFormed)
+{
+	const auto union_country = CreateUnionCountry({"culture_one", "culture_two"});
+
+	std::stringstream output;
+	output << HoI4::CreateUnionDecision(union_country, {1}, true);
+
+	std::stringstream expected;
+	expected << "\t\tvisible = {\n";
+	expected << "\t\t\tOR = {\n";
+	expected << "\t\t\t\thas_idea = culture_culture_one\n";
+	expected << "\t\t\t\thas_idea = culture_culture_two\n";
+	expected << "\t\t\t}\n";
+	expected << "\t\t\tNOT = { has_cosmetic_tag = HOI_union }\n";
+	expected << "\t\t}\n";
+	EXPECT_THAT(output.str(), testing::HasSubstr(expected.str()));
+}
+
+
+TEST(HoI4World_Decisions_UnionDecisionsTests, UnionDecisionIsOnlyAvailableWhenNobodyElseIsTheUnion)
+{
+	const auto union_country = CreateUnionCountry({"culture_one", "culture_two"});
+
+	std::stringstream output;
+	output << HoI4::CreateUnionDecision(union_country, {1}, true);
+
+	std::stringstream expected;
+	expected << "\t\tavailable = {\n";
+	expected << "\t\t\tNOT = {\n";
+	expected << "\t\t\t\tany_other_country = { has_cosmetic_tag = HOI_union }\n";
+	expected << "\t\t\t}\n";
+	expected << "\t\t\tHOI = { exists = no }\n";
+	EXPECT_THAT(output.str(), testing::HasSubstr(expected.str()));
+	EXPECT_THAT(output.str(), testing::HasSubstr("NOT = { original_tag = HOI }"));
+}
+
+
+TEST(HoI4World_Decisions_UnionDecisionsTests, UnionDecisionHighlightsStatesWithMajorUnionCultures)
+{
+	const auto union_country = CreateUnionCountry({"culture_one", "culture_two"});
+
+	std::stringstream output;
+	output << HoI4::CreateUnionDecision(union_country, {1}, true);
+
+	std::stringstream expected;
+	expected << "\t\t\thighlight_states_trigger = {\n";
+	expected << "\t\t\t\tOR = {\n";
+	expected << "\t\t\t\t\thas_state_flag = major_culture_culture_one_flag\n";
+	expected << "\t\t\t\t\thas_state_flag = major_culture_culture_two_flag\n";
+	expected << "\t\t\t\t}\n";
+	expected << "\t\t\t}\n";
+	EXPECT_THAT(output.str(), testing::HasSubstr(expected.str()));
+}
+
+
+TEST(HoI4World_Decisions_UnionDecisionsTests, FormingTheUnionGivesItsTagAndCores)
+{
+	const auto union_country = CreateUnionCountry({"culture_one", "culture_two"});
+
+	std::stringstream output;
+	output << HoI4::CreateUnionDecision(union_country, {1}, true);
+
+	std::stringstream expected;
+	expected << "\t\tcomplete_effect = {\n";
+	expected << "\t\t\tset_cosmetic_tag = HOI_union\n";
+	expected << "\t\t\tevery_state = {\n";
+	expected << "\t\t\t\tlimit = {\n";
+	expected << "\t\t\t\t\tOR = {\n";
+	expected << "\t\t\t\t\t\thas_state_flag = major_culture_culture_one_flag\n";
+	expected << "\t\t\t\t\t\thas_state_flag = major_culture_culture_two_flag\n";
+	expected << "\t\t\t\t\t}\n";
+	expected << "\t\t\t\t}\n";
+	expected << "\t\t\t\tadd_core_of = ROOT\n";
+	expected << "\t\t\t}\n";
+	expected << "\t\t}\n";
+	EXPECT_THAT(output.str(), testing::HasSubstr(expected.str()));
 }
 
 

@@ -27,7 +27,8 @@ class UnionDecisions: public DecisionsFile
 
 
 // The states in which at least one of the union's cultures is a major culture
-[[nodiscard]] std::set<int> GetUnionStates(const UnionCountry& union_country, const std::map<int, State>& states);
+[[nodiscard]] std::set<int> IdentifyUnionStates(const std::set<std::string>& union_cultures,
+	 const std::map<int, State>& states);
 
 // A decision for a country of the union's cultures to form the union once it controls three quarters of the union
 // states

@@ -4,7 +4,7 @@
 
 std::ostream& HoI4::operator<<(std::ostream& out, const UnionCountry& country)
 {
-	out << country.GetTag() << "= {\n";
+	out << country.GetUnionTag() << "= {\n";
 	out << "\tcolor " << country.GetColor().outputRgb() << "\n";
 	out << "\tcolor_ui " << country.GetColor().outputRgb() << "\n";
 	out << "}\n";

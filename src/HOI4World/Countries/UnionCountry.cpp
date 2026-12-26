@@ -15,7 +15,7 @@ HoI4::UnionCountry::UnionCountry(const Vic2::Country& source_country,
 	{
 		hoi4_tag_ = old_tag_;
 	}
-	tag_ = hoi4_tag_ + "_union";
+	union_tag_ = hoi4_tag_ + "_union";
 
 	for (const auto& culture: culture_groups.GetUnionCultures(old_tag_))
 	{

@@ -9,7 +9,7 @@
 
 
 
-TEST(HoI4World_Countries_UnionCountryTests, TagIsFromCountryMapping)
+TEST(HoI4World_Countries_UnionCountryTests, UnionTagIsFromCountryMapping)
 {
 	const auto vic2_country = Vic2::Country::Builder{}.SetTag("TAG").Build();
 	const Vic2::CultureGroups culture_groups;
@@ -17,11 +17,11 @@ TEST(HoI4World_Countries_UnionCountryTests, TagIsFromCountryMapping)
 
 	const HoI4::UnionCountry union_country(*vic2_country, culture_groups, *country_mapper);
 
-	EXPECT_EQ(union_country.GetTag(), "MAP_union");
+	EXPECT_EQ(union_country.GetUnionTag(), "MAP_union");
 }
 
 
-TEST(HoI4World_Countries_UnionCountryTests, TagIsFromSourceCountryIfNoMapping)
+TEST(HoI4World_Countries_UnionCountryTests, UnionTagIsFromSourceCountryIfNoMapping)
 {
 	const auto vic2_country = Vic2::Country::Builder{}.SetTag("TAG").Build();
 	const Vic2::CultureGroups culture_groups;
@@ -29,7 +29,7 @@ TEST(HoI4World_Countries_UnionCountryTests, TagIsFromSourceCountryIfNoMapping)
 
 	const HoI4::UnionCountry union_country(*vic2_country, culture_groups, *country_mapper);
 
-	EXPECT_EQ(union_country.GetTag(), "TAG_union");
+	EXPECT_EQ(union_country.GetUnionTag(), "TAG_union");
 }
 
 
