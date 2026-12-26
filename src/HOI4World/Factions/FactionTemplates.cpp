@@ -111,6 +111,8 @@ void HoI4::FactionTemplates::updateFactionTemplateAbsolutist(const std::set<std:
 		 factionTemplate && !majorIdeologies.contains("communism"))
 	{
 		factionTemplate->removeRule("joining_rule_non_communist");
+		// the manifest against communism only exists together with communism
+		factionTemplate->setManifest("faction_manifest_conquest_of_territory");
 	}
 }
 

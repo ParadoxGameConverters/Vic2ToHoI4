@@ -6,6 +6,10 @@ std::ostream& HoI4::operator<<(std::ostream& output, const OccupationLaw& occupa
 {
 	output << occupationLaw.getName() << " = {\n";
 	output << "\ticon = " << occupationLaw.getIcon() << "\n";
+	if (occupationLaw.getMissingGarrisonLaw())
+	{
+		output << "\tmissing_garrison_law = yes\n";
+	}
 	if (occupationLaw.getDefaultLaw())
 	{
 		output << "\tdefault_law = yes\n";

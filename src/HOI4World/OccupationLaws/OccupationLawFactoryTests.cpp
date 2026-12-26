@@ -33,6 +33,27 @@ TEST(HoI4World_OccupationLaws_OccupationLawFactoryTests, IconCanBeSet)
 }
 
 
+TEST(HoI4World_OccupationLaws_OccupationLawFactoryTests, MissingGarrisonLawDefaultsToFalse)
+{
+	std::stringstream input;
+	const auto occupationLaw = HoI4::OccupationLaw::Factory().getOccupationLaw("law_name", input);
+
+	ASSERT_FALSE(occupationLaw->getMissingGarrisonLaw());
+}
+
+
+TEST(HoI4World_OccupationLaws_OccupationLawFactoryTests, MissingGarrisonLawCanBeSet)
+{
+	std::stringstream input;
+	input << "{\n";
+	input << "\tmissing_garrison_law = yes\n";
+	input << "}";
+	const auto occupationLaw = HoI4::OccupationLaw::Factory().getOccupationLaw("law_name", input);
+
+	ASSERT_TRUE(occupationLaw->getMissingGarrisonLaw());
+}
+
+
 TEST(HoI4World_OccupationLaws_OccupationLawFactoryTests, DefaultLawDefaultsToFalse)
 {
 	std::stringstream input;

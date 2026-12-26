@@ -9,6 +9,9 @@ Vic2::CultureGroupFactory::CultureGroupFactory()
 	registerKeyword("union", [this](std::istream& the_stream) {
 		union_tag_ = commonItems::getString(the_stream);
 	});
+	registerKeyword("leader", commonItems::ignoreItem);
+	registerKeyword("unit", commonItems::ignoreItem);
+	registerKeyword("is_overseas", commonItems::ignoreItem);
 	registerRegex(commonItems::catchallRegex, [this](const std::string& culture_name, std::istream& the_stream) {
 		culture_group_.push_back(culture_name);
 		commonItems::ignoreItem(culture_name, the_stream);

@@ -30,4 +30,7 @@ spriteTypes = {
   spriteType = {   name =	"GFX_SIA_Plaek_Phibunsongk"	   texturefile =	"gfx/leaders/Asia/Portrait_Asia_Generic_2.dds"	    }
   spriteType = {   name =	"GFX_SIA_Pridi_Banomyon"	   texturefile =	"gfx/leaders/Asia/Portrait_Asia_Generic_2.dds"	    }
   spriteType = {   name =	"GFX_TUR_Fevzi_Cakmak"	   texturefile =	"gfx/leaders/SAU/Portrait_Saudi_arabia_Abdulazis_Ibn_Saud.dds"	    }
+	#small portraits that HoI4 names differently from their large ones
+  spriteType = {   name =	"GFX_portrait_SPA_mohamed_meziane_small"	   texturefile =	"gfx/interface/ideas/idea_SPA_mohamed_meziane.dds"	    }
+  spriteType = {   name =	"GFX_portrait_tur_sukru_okan_small"	   texturefile =	"gfx/interface/ideas/idea_TUR_sukru_okan.dds"	    }
 }

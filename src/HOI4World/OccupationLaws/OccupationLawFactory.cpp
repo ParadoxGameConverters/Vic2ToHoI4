@@ -9,6 +9,10 @@ HoI4::OccupationLaw::Factory::Factory()
 	registerKeyword("icon", [this](std::istream& theStream) {
 		occupationLaw->setIcon(commonItems::singleInt(theStream).getInt());
 	});
+	registerKeyword("missing_garrison_law", [this](const std::string& unused, std::istream& theStream) {
+		occupationLaw->setMissingGarrisonLaw(true);
+		commonItems::ignoreItem(unused, theStream);
+	});
 	registerKeyword("default_law", [this](const std::string& unused, std::istream& theStream) {
 		occupationLaw->setDefaultLaw(true);
 		commonItems::ignoreItem(unused, theStream);

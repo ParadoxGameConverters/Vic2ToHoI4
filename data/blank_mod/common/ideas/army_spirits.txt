@@ -61,7 +61,6 @@ ideas = {
 						has_doctrine = irregulars
 						has_doctrine = expeditionary_warfare
 						has_doctrine = guerilla_war
-						has_doctrine = peoples_war				
 					}
 				}
 			}
@@ -518,7 +517,6 @@ ideas = {
 				OR = {
 					has_doctrine = mass_assault 
 					has_doctrine = guerilla_war
-					has_doctrine = peoples_war
 				}
 			}
 			modifier = {
@@ -535,7 +533,6 @@ ideas = {
 					factor = 2
 					OR = {
 					has_doctrine = guerilla_war
-					has_doctrine = peoples_war
 					}
 				}
 			}

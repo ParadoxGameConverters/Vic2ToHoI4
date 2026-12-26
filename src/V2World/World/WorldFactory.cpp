@@ -88,7 +88,12 @@ std::unique_ptr<Vic2::World> Vic2::World::Factory::importWorld(const Configurati
 
 	world = std::make_unique<World>();
 	world->theStateDefinitions = StateDefinitions::Factory().getStateDefinitions(mod_filesystem);
-	world->theLocalisations = Localisations::Factory().ImportLocalisations(mod_filesystem);
+	std::map<std::string, std::string> countryNames;
+	for (const auto& [tag, commonCountryData]: commonCountriesData)
+	{
+		countryNames.emplace(tag, commonCountryData.GetName());
+	}
+	world->theLocalisations = Localisations::Factory().ImportLocalisations(mod_filesystem, countryNames);
 	parseFile(theConfiguration.getInputFile());
 	if (!world->diplomacy)
 	{

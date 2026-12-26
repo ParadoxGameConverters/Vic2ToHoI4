@@ -28,7 +28,7 @@ void HoI4::outputEvents(const Events& theEvents, const std::filesystem::path& ou
 	}
 
 	outputActualEvents("NF_events.txt", "NFEvents", theEvents.getNationalFocusEvents(), outputName);
-	outputActualEvents("newsEvents.txt", "news", theEvents.getNewsEvents(), outputName);
+	outputActualEvents("converterNewsEvents.txt", "news", theEvents.getNewsEvents(), outputName);
 	outputActualEvents("converterPoliticalEvents.txt", "conv.political", theEvents.getPoliticalEvents(), outputName);
 	outputWarJustificationEvents(theEvents.getWarJustificationEvents(), outputName);
 	outputActualEvents("ElectionEvents.txt", "election", theEvents.getElectionsEvents(), outputName);

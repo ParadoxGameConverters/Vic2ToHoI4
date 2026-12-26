@@ -90,9 +90,25 @@ def find_existing_file(path):
     return None
 
 
+small_filenames = {}
+
 def DetermineSmallFilename(big_filename):
-    small_filename = "data/blank_mod/gfx/interface/ideas/idea_" + os.path.basename(big_filename).replace("Portrait_", "").replace("portrait_", "")
+    big_basename = os.path.basename(big_filename)
+    if big_basename in small_filenames:
+        return small_filenames[big_basename]
+
+    small_filename = "data/blank_mod/gfx/interface/ideas/idea_" + big_basename.replace("Portrait_", "").replace("portrait_", "")
     small_filename = small_filename.replace("portrait_", "idea_")
+
+    # Windows and HoI4 ignore case, so Portrait_CAM_Norodom_Sihanouk and portrait_CAM_norodom_sihanouk must not share a small version.
+    taken_filenames = [taken_filename.lower() for taken_filename in small_filenames.values()]
+    small_base, small_extension = os.path.splitext(small_filename)
+    number = 2
+    while small_filename.lower() in taken_filenames:
+        small_filename = small_base + "_" + str(number) + small_extension
+        number += 1
+
+    small_filenames[big_basename] = small_filename
     return small_filename
 
 def GetScalingFactor(width):

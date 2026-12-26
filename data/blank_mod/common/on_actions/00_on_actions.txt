@@ -275,15 +275,6 @@ on_actions = {
 	#
 	#}
 
-	on_border_war_lost = {
-		effect = {
-			owner = {
-				country_event = { id = china.14 }
-				country_event = { id = china.16 }
-			}
-		}
-	}
-
 	# FROM is the faction Leader, ROOT is the country leaving the faction
 	on_leave_faction = {
 		effect = {
@@ -733,7 +724,15 @@ on_actions = {
 			}
 		}
 	}
-	
+
+	# THIS is the admiral, From is owner country, FromFrom is the combatant
+	on_navy_leader_won_combat = {
+	}
+
+	# THIS is the admiral, From is owner country, FromFrom is the combatant
+	on_navy_leader_lost_combat = {
+	}
+
 	on_army_leader_promoted = {
 		effect = {
 			add_timed_unit_leader_trait = {

@@ -116,6 +116,43 @@ TEST(HoI4World_Events_EventTests, TitleCanBeInput)
 }
 
 
+TEST(HoI4World_Events_EventTests, ConditionalTitlesCanBeInput)
+{
+	std::stringstream input;
+	input << "= {\n";
+	input << "\ttitle = {\n";
+	input << "\t\ttext = eventTitle\n";
+	input << "\t\ttrigger = { is_in_faction = yes }\n";
+	input << "\t}\n";
+	input << "\ttitle = {\n";
+	input << "\t\ttext = eventTitleBackup\n";
+	input << "\t\ttrigger = { is_in_faction = no }\n";
+	input << "\t}\n";
+	input << "}";
+	const HoI4::Event theEvent("eventType", input);
+
+	std::stringstream actualOutput;
+	actualOutput << theEvent;
+
+	std::string expectedOutput;
+	expectedOutput += "eventType = {\n";
+	expectedOutput += "\tid = \n";
+	expectedOutput += "\ttitle = {\n";
+	expectedOutput += "\t\ttext = eventTitle\n";
+	expectedOutput += "\t\ttrigger = { is_in_faction = yes }\n";
+	expectedOutput += "\t}\n";
+	expectedOutput += "\ttitle = {\n";
+	expectedOutput += "\t\ttext = eventTitleBackup\n";
+	expectedOutput += "\t\ttrigger = { is_in_faction = no }\n";
+	expectedOutput += "\t}\n";
+	expectedOutput += "\n";
+	expectedOutput += "}\n";
+
+	ASSERT_FALSE(theEvent.getTitle());
+	ASSERT_EQ(actualOutput.str(), expectedOutput);
+}
+
+
 TEST(HoI4World_Events_EventTests, DescriptionsDefaultToEmpty)
 {
 	const HoI4::Event theEvent;

@@ -268,6 +268,29 @@ float Vic2::Country::getAverageIssueSupport(const std::string& issueName) const
 }
 
 
+float Vic2::Country::getAverageMilitancy() const
+{
+	float totalPopulation = 0.0;
+	float totalMilitancy = 0.0;
+	for (const auto& province: provinces | std::views::values)
+	{
+		for (const auto& pop: province->getPops())
+		{
+			const auto size = static_cast<float>(pop.getSize());
+			totalMilitancy += static_cast<float>(pop.getMilitancy()) * size;
+			totalPopulation += size;
+		}
+	}
+
+	if (totalPopulation == 0.0F)
+	{
+		return 0.0F;
+	}
+
+	return totalMilitancy / totalPopulation;
+}
+
+
 bool Vic2::operator==(const Country& one, const Country& other)
 {
 	return one.getTag() == other.getTag();

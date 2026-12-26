@@ -52,3 +52,29 @@ TEST_F(CountryTest, CharacterFlagIsSetCorrectly)
 	ASSERT_TRUE(flags.contains("test_character"));
 	EXPECT_EQ("test_flag", flags.at("test_character"));
 }
+
+
+TEST_F(CountryTest, OverlordsAreNotEligibleEnemies)
+{
+	const auto makeCountry = [this](const std::string& countryTag) {
+		return std::make_shared<HoI4::Country>(countryTag,
+			 sourceCountry,
+			 names,
+			 graphicsMapper,
+			 countryMapper,
+			 flagsToIdeasMapper,
+			 localisation,
+			 startDate,
+			 provinceMapper,
+			 worldStates,
+			 characterFactory);
+	};
+	const auto overlord = makeCountry("OVR");
+	const auto overlordsOverlord = makeCountry("TOP");
+	overlord->setPuppetMaster(overlordsOverlord);
+	country->setPuppetMaster(overlord);
+
+	EXPECT_FALSE(country->isEligibleEnemy("OVR"));
+	EXPECT_FALSE(country->isEligibleEnemy("TOP"));
+	EXPECT_TRUE(country->isEligibleEnemy("OTH"));
+}

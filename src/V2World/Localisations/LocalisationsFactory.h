@@ -23,11 +23,14 @@ enum class Encoding
 class Localisations::Factory
 {
   public:
-	std::unique_ptr<Localisations> ImportLocalisations(const commonItems::ModFilesystem& mod_filesystem);
+	// country_names are the names to use for the countries that have none in the localisation, by tag
+	std::unique_ptr<Localisations> ImportLocalisations(const commonItems::ModFilesystem& mod_filesystem,
+		 const std::map<std::string, std::string>& country_names = {});
 
   private:
 	void ReadFromFile(const std::filesystem::path& fileName);
 	void ProcessLine(const std::string& line);
+	void AddMissingCountryNames(const std::map<std::string, std::string>& country_names);
 	static std::tuple<std::string, size_t> ExtractNextLocalisation(const std::string& line, size_t division);
 	static std::string ConvertToUtf8(const std::string& rawLocalisation, Encoding encoding);
 

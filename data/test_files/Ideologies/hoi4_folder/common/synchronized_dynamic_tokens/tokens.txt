@@ -1,0 +1,6 @@
+coal
+# a comment
+communism
+democratic # one of the ideologies
+
+	fascism

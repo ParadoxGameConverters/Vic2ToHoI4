@@ -367,7 +367,7 @@ void HoI4::Army::CollectLeftoverEquipment(
 		 std::nullopt,
 		 infantry_equipment_amount);
 	leftover_equipment_.emplace_back(owner,
-		 "artillery_equipment",
+		 "artillery_equipment_1",
 		 std::nullopt,
 		 std::nullopt,
 		 artillery_equipment_amount);
