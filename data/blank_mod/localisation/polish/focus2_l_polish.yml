@@ -35,7 +35,7 @@
  ResourceFac:0 "Ulepsz fabryki zasobów"
  ColonialArmy:0 "Ustanów armię kolonialną"
  Protectorate:0 "Ustanowienie Protektoratu nad [$TARGET.GetName]"
- TradeEmpire:0 "Zasil [$TARGET.GetName] kolonialną korporację handlową"
+ TradeEmpire:0 "Zasil [Root.GetName] kolonialną korporację handlową"
  IndHome:0 "Fundusz Poprawy przemysłowej"
  NationalHwy:0 "Autostrada Krajowa"
  NatCollege:0 "Ustanowienie Uniwersytetu Narodowego"
