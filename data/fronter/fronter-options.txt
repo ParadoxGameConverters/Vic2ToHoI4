@@ -171,6 +171,32 @@ option = {
 }
 
 option = {
+	name = resources
+	displayName = RESOURCES
+	tooltip = RESOURCESTIP
+	radioSelector = {
+		radioOption = {
+			name = vanilla
+			displayName = RESOURCESVANILLA
+			tooltip = RESOURCESVANILLATIP
+			default = true
+		}
+		radioOption = {
+			name = converted
+			displayName = RESOURCESCONVERTED
+			tooltip = RESOURCESCONVERTEDTIP
+			default = false
+		}
+		radioOption = {
+			name = scaled
+			displayName = RESOURCESSCALED
+			tooltip = RESOURCESSCALEDTIP
+			default = false
+		}
+	}
+}
+
+option = {
 	name = percent_of_commanders
 	displayName = PERCENT_OF_COMMANDERS
 	tooltip = PERCENT_OF_COMMANDERS_TOOLTIP
