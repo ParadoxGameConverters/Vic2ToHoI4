@@ -1,3 +1,4 @@
+#include "external/common_items/external/googletest/googlemock/include/gmock/gmock-matchers.h"
 #include "external/common_items/external/googletest/googletest/include/gtest/gtest.h"
 #include "src/V2World/Issues/Issues.h"
 #include "src/V2World/Pops/Pop.h"
@@ -204,4 +205,26 @@ TEST(Vic2World_ProvinceTests, coresCanBeRemoved)
 
 	ASSERT_EQ(theProvince->getCores().size(), 1);
 	ASSERT_TRUE(theProvince->getCores().contains("TAG"));
+}
+
+
+TEST(Vic2World_ProvinceTests, getPopulationByCultureIsEmptyIfNoPops)
+{
+	const auto theProvince = Vic2::Province::Builder().setNumber(42).build();
+
+	EXPECT_TRUE(theProvince->getPopulationByCulture().empty());
+}
+
+
+TEST(Vic2World_ProvinceTests, getPopulationByCultureSumsPopsOfEachCulture)
+{
+	const auto theProvince = Vic2::Province::Builder()
+										  .setNumber(42)
+										  .setPops({Pop(PopOptions{.type = "aristocrats", .culture = "culture", .size = 100}),
+												Pop(PopOptions{.type = "farmers", .culture = "culture", .size = 200}),
+												Pop(PopOptions{.type = "farmers", .culture = "another_culture", .size = 50})})
+										  .build();
+
+	EXPECT_THAT(theProvince->getPopulationByCulture(),
+		 testing::UnorderedElementsAre(testing::Pair("culture", 300), testing::Pair("another_culture", 50)));
 }

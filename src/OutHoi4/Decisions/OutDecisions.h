@@ -13,8 +13,9 @@ namespace HoI4
 void outputDecisions(const decisions& theDecisions,
 	 const std::set<std::string>& majorIdeologies,
 	 const std::filesystem::path& outputName);
+void outputUnionDecisions(const decisions& theDecisions, const std::filesystem::path& outputName);
 
-}
+} // namespace HoI4
 
 
 

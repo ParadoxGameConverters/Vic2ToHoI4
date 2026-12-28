@@ -115,3 +115,20 @@ void HoI4::outputDecisions(const decisions& theDecisions,
 	}
 	outStream.close();
 }
+
+
+void HoI4::outputUnionDecisions(const decisions& theDecisions, const std::filesystem::path& outputName)
+{
+	const std::filesystem::path union_decisions_filename =
+		 "output" / outputName / "common/decisions/_union_decisions.txt";
+	std::ofstream outStream(union_decisions_filename);
+	if (!outStream.is_open())
+	{
+		throw std::runtime_error("Could not open " + union_decisions_filename.string());
+	}
+	for (const auto& category: theDecisions.getUnionDecisions())
+	{
+		outStream << category;
+	}
+	outStream.close();
+}

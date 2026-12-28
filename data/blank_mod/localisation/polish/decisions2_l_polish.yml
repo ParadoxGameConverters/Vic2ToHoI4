@@ -100,3 +100,6 @@
  build_panama_canal:0 "Zbuduj Kanał Panamski"
  build_panama_canal_desc:0 "Nasi inżynierowie zaproponowali budowę kanału przez Przesmyk Panamski. Umożliwiłoby to naszym statkom obranie bardziej bezpośredniej trasy między Atlantykiem a Pacyfikiem, pod warunkiem że kontrolujemy terytorium, przez które przepływają."
  canal_unbuilt_tt:0 "Ten kanał jest na razie tylko teoretyczny. Ktoś musi włożyć wysiłek, aby to zbudować."
+ form_union_decision:0 "Utwórz"
+ form_union_decision_desc:0 "Nasz naród zbyt długo był podzielony między zbyt wiele państw. Teraz stoimy razem jako jeden naród."
+ form_union_states_tt:0 "Kontroluje co najmniej trzy czwarte regionów, w których nasze narody stanowią znaczną część ludności"

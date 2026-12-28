@@ -15,6 +15,7 @@
 #include "src/HOI4World/Decisions/PoliticalDecisions.h"
 #include "src/HOI4World/Decisions/ResourceProspectingDecisions.h"
 #include "src/HOI4World/Decisions/StabilityWarSupportDecisions.h"
+#include "src/HOI4World/Decisions/UnionDecisions.h"
 #include "src/HOI4World/Events/Events.h"
 #include "src/HOI4World/States/DefaultState.h"
 #include <map>
@@ -38,6 +39,12 @@ class decisions: commonItems::parser
 		 const Events& theEvents,
 		 const std::set<std::string>& southAsianCountries,
 		 const std::vector<std::string>& strongestGpNavies);
+	void createUnionDecisions(const std::vector<UnionCountry>& unionCountries,
+		 const std::map<int, State>& states,
+		 const std::set<std::string>& existingTags)
+	{
+		unionDecisions.updateDecisions(unionCountries, states, existingTags);
+	}
 
 	[[nodiscard]] const auto& getIdeologicalCategories() const { return *ideologicalCategories; }
 	[[nodiscard]] const std::vector<DecisionsInCategory>& getAgentRecruitmentDecisions() const
@@ -68,6 +75,10 @@ class decisions: commonItems::parser
 	{
 		return resourceProspectingDecisions.getDecisions();
 	}
+	[[nodiscard]] const std::vector<DecisionsInCategory>& getUnionDecisions() const
+	{
+		return unionDecisions.getDecisions();
+	}
 	[[nodiscard]] const std::vector<DecisionsInCategory>& getGenericDecisions() const
 	{
 		return genericDecisions.getDecisions();
@@ -90,6 +101,7 @@ class decisions: commonItems::parser
 	NavalTreatyDecisions navalTreatyDecisions;
 	ResourceProspectingDecisions resourceProspectingDecisions;
 	GenericDecisions genericDecisions;
+	UnionDecisions unionDecisions;
 };
 
 } // namespace HoI4

@@ -67,6 +67,7 @@ class State
 	void addCores(const std::set<std::string>& newCores);
 	void removeCore(const std::string& theCore) { cores.erase(theCore); }
 	void addClaims(const std::set<std::string>& newClaims);
+	void setMajorCultures(const std::set<std::string>& newMajorCultures) { majorCultures = newMajorCultures; }
 	void convertControlledProvinces(const std::vector<std::pair<int, std::string>>& foreignControlledProvinces,
 		 const Mappers::ProvinceMapper& theProvinceMapper,
 		 const Mappers::CountryMapper& countryMapper);
@@ -80,6 +81,7 @@ class State
 	const std::string& getOwner() const { return ownerTag; }
 	const std::set<std::string>& getCores() const { return cores; }
 	[[nodiscard]] const auto& getClaims() const { return claims; }
+	[[nodiscard]] const auto& getMajorCultures() const { return majorCultures; }
 	const std::map<std::string, std::set<int>>& getControlledProvinces() const { return controlledProvinces; }
 	bool isImpassable() const { return impassable; }
 	int getDockyards() const { return dockyards; }
@@ -146,6 +148,7 @@ class State
 	int avrgPopPerProvince = 0;
 	std::set<std::string> cores;
 	std::set<std::string> claims;
+	std::set<std::string> majorCultures;
 	std::map<std::string, std::set<int>> controlledProvinces;
 
 	bool capitalState = false;
