@@ -103,6 +103,41 @@ TEST(HoI4World_States_StateTests, ClaimsCanbeAdded)
 }
 
 
+TEST(HoI4World_States_StateTests, MajorCulturesDefaultToEmpty)
+{
+	const auto sourceState = *Vic2::State::Builder().build();
+	const HoI4::State theState(sourceState, 42, "TAG");
+
+	EXPECT_TRUE(theState.getMajorCultures().empty());
+}
+
+
+TEST(HoI4World_States_StateTests, MajorCulturesCanBeSet)
+{
+	const auto sourceState = *Vic2::State::Builder().build();
+	HoI4::State theState(sourceState, 42, "TAG");
+
+	theState.setMajorCultures({"culture_one", "culture_two"});
+
+	EXPECT_THAT(theState.getMajorCultures(), testing::UnorderedElementsAre("culture_one", "culture_two"));
+}
+
+
+TEST(HoI4World_States_StateTests, MajorCulturesAreOutputAsStateFlags)
+{
+	const auto sourceState = *Vic2::State::Builder().build();
+	HoI4::State theState(sourceState, 42, "TAG");
+	theState.setMajorCultures({"culture_one", "culture_two"});
+
+	std::stringstream output;
+	outputHoI4State(output, theState, false);
+
+	EXPECT_THAT(output.str(),
+		 testing::HasSubstr("\t\tset_state_flag = major_culture_culture_one_flag\n"
+								  "\t\tset_state_flag = major_culture_culture_two_flag\n"));
+}
+
+
 TEST(HoI4World_States_StateTests, ControllersCanBeAdded)
 {
 	const auto sourceState = *Vic2::State::Builder().build();

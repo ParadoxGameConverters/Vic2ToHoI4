@@ -776,7 +776,6 @@ void HoI4::Localisation::addNonenglishCountryLocalisations()
 
 void HoI4::Localisation::copyFocusLocalisations(const std::string& oldKey, const std::string& newKey, bool debug)
 {
-	std::set<std::string> handled_languages;
 	for (const auto& [language, localisations]: originalFocuses)
 	{
 		auto newLanguage = newFocuses.find(language);
@@ -790,7 +789,6 @@ void HoI4::Localisation::copyFocusLocalisations(const std::string& oldKey, const
 		if (auto oldLocalisation = localisations.find(oldKey); oldLocalisation != localisations.end())
 		{
 			newLanguage->second[newKey] = oldLocalisation->second;
-			handled_languages.insert(language);
 		}
 		else if (debug)
 		{
@@ -804,40 +802,38 @@ void HoI4::Localisation::copyFocusLocalisations(const std::string& oldKey, const
 		}
 	}
 
+	const auto english_localisations = newFocuses.find("english");
+	if (english_localisations == newFocuses.end())
+	{
+		return;
+	}
 	for (const auto& language: supported_languages)
 	{
-		if (handled_languages.contains(language))
+		if (language == "english")
 		{
 			continue;
 		}
 
-		const auto english_localisations = newFocuses.find("english");
-		if (english_localisations == newFocuses.end())
+		auto language_localisations = newFocuses.find(language);
+		if (language_localisations == newFocuses.end())
 		{
-			break;
+			keyToLocalisationMap new_language_localisations;
+			newFocuses.insert(make_pair(language, new_language_localisations));
+			language_localisations = newFocuses.find(language);
 		}
 
-		const auto english_localisation = english_localisations->second.find(newKey);
-		if (english_localisation == english_localisations->second.end())
+		for (const auto& key: {newKey, newKey + "_desc"})
 		{
-			continue;
+			if (language_localisations->second.contains(key))
+			{
+				continue;
+			}
+			if (const auto english_localisation = english_localisations->second.find(key);
+				 english_localisation != english_localisations->second.end())
+			{
+				language_localisations->second[key] = english_localisation->second;
+			}
 		}
-
-		auto unhandled_language = newFocuses.find(language);
-		if (unhandled_language == newFocuses.end())
-		{
-			keyToLocalisationMap new_localisations;
-			newFocuses.insert(make_pair(language, new_localisations));
-			unhandled_language = newFocuses.find(language);
-		}
-		unhandled_language->second[newKey] = english_localisation->second;
-
-		const auto english_description = english_localisations->second.find(newKey + "_desc");
-		if (english_description == english_localisations->second.end())
-		{
-			continue;
-		}
-		unhandled_language->second[newKey + "_desc"] = english_description->second;
 	}
 }
 

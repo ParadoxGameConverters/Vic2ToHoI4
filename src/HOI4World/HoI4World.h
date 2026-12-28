@@ -231,6 +231,7 @@ class World: commonItems::parser
 	void determineGreatPowers(const Vic2::World& sourceWorld);
 
 	void setupNavalTreaty();
+	void createUnionDecisions();
 
 	void createFactions(const Configuration& theConfiguration);
 	void logFactionMember(std::ofstream& factionsLog, const Country& member) const;

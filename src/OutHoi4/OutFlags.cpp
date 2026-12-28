@@ -100,7 +100,7 @@ void ProcessFlagsForUnionCountry(const UnionCountry& country,
 			continue;
 		}
 
-		const auto& tag = country.GetTag();
+		const auto& tag = country.GetUnionTag();
 		createBigFlag(*sourceFlag, tag + hoi4Suffixes[i], outputName);
 		createMediumFlag(*sourceFlag, tag + hoi4Suffixes[i], outputName);
 		createSmallFlag(*sourceFlag, tag + hoi4Suffixes[i], outputName);
@@ -144,7 +144,7 @@ void HoI4::copyFlags(const std::map<std::string, std::shared_ptr<Country>>& coun
 	}
 	for (const auto& country: union_countries)
 	{
-		if (countries.contains(country.GetTag()))
+		if (countries.contains(country.GetUnionTag()))
 		{
 			continue;
 		}
