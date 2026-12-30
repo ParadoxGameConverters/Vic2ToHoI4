@@ -1,4 +1,5 @@
 #include "src/HOI4World/States/ResourcesMultiplier.h"
+#include <utility>
 
 
 
@@ -13,8 +14,8 @@ float HoI4::AdjustResourcesMultiplier(float technologies_multiplier, resourcesOp
 		case resourcesOptions::scaled:
 			return scaled_minimum + technologies_multiplier;
 		case resourcesOptions::converted:
-			break;
+			return technologies_multiplier;
 	}
 
-	return technologies_multiplier;
+	std::unreachable();
 }
