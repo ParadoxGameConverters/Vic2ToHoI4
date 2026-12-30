@@ -86,8 +86,6 @@
  _finish__desc:0 "[$TARGET.GetName]はその劣等性を証明しました。私たちは彼らを仕留めるべきです。"
  NeighborWar:0 "[$TARGET.GetName]との戦争"
  NeighborWar_desc:0 "現時点で[$TARGET.GetName]はかなり弱いようです。今が私たちの対立を解決する良い時です - 戦場で。"
- _Summit:0 "$TARGETサミットを呼びかける"
- _Summit_desc:0 "相互防衛協定を結ぶ意思のある$TARGET国がいます。"
  Alliance_:0 "[$TARGET.GetName]との同盟"
  Alliance__desc:0 "[$TARGET.GetName]は私たちの自然な同盟国です。私たちは良好な関係を正式化する提案を送るべきです。"
  GPWar:0 "[$TARGET.GetName]との戦争"

@@ -86,8 +86,6 @@
  _finish__desc:0 "[$TARGET.GetName]已经表现出其劣势。我们应该前去结束他们。"
  NeighborWar:0 "与[$TARGET.GetName]交战"
  NeighborWar_desc:0 "目前看来，[$TARGET.GetName]相当薄弱。现在似乎是解决我们分歧的好时机 - 在战场上。"
- _Summit:0 "召集$TARGET峰会"
- _Summit_desc:0 "有$TARGET国家愿意组建互相保护的协议。"
  Alliance_:0 "与[$TARGET.GetName]结盟"
  Alliance__desc:0 "[$TARGET.GetName]是我们的天然盟友。我们应该向他们发出正式化我们良好关系的提议。"
  GPWar:0 "与[$TARGET.GetName]开战"
