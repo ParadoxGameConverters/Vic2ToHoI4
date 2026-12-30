@@ -11,6 +11,7 @@
 #include "src/HOI4World/Map/Resources.h"
 #include "src/HOI4World/States/HoI4State.h"
 #include "src/HOI4World/States/MajorCultures.h"
+#include "src/HOI4World/States/ResourcesMultiplier.h"
 #include "src/HOI4World/States/StateCategories.h"
 #include "src/Mappers/Buildings/LandmarksMapper.h"
 #include "src/Mappers/Country/CountryMapper.h"
@@ -726,7 +727,8 @@ void HoI4::States::addLandmarks(const Mappers::LandmarksMapper& landmarksMapper)
 }
 
 
-void HoI4::States::convertResources(const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries)
+void HoI4::States::convertResources(const std::map<std::string, std::shared_ptr<HoI4::Country>>& countries,
+	 resourcesOptions resources_option)
 {
 	const Resources resource_map;
 
@@ -737,6 +739,7 @@ void HoI4::States::convertResources(const std::map<std::string, std::shared_ptr<
 		{
 			resource_multiplier = owner->second->GetResourcesMultiplier();
 		}
+		resource_multiplier = AdjustResourcesMultiplier(resource_multiplier, resources_option);
 
 		std::map<std::string, float> state_resources;
 		for (const auto province_number: state.getProvinces())

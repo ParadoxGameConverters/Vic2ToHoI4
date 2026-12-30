@@ -210,6 +210,24 @@ Configuration::Factory::Factory()
 			Log(LogLevel::Info) << "\tEnabling keep factions";
 		}
 	});
+	registerKeyword("resources", [this](std::istream& theStream) {
+		const commonItems::singleString resourcesValue(theStream);
+		if (resourcesValue.getString() == "all")
+		{
+			configuration->resources = resourcesOptions::all;
+			Log(LogLevel::Info) << "\tEvery country gets all of its resources";
+		}
+		else if (resourcesValue.getString() == "scaled")
+		{
+			configuration->resources = resourcesOptions::scaled;
+			Log(LogLevel::Info) << "\tEvery country gets some of its resources, and more with better technologies";
+		}
+		else // if (resourcesValue.getString() == "converted")
+		{
+			configuration->resources = resourcesOptions::converted;
+			Log(LogLevel::Info) << "\tCountries get their resources from their technologies";
+		}
+	});
 	registerKeyword("percent_of_commanders", [this](std::istream& theStream) {
 		configuration->percentOfCommanders =
 			 std::clamp(static_cast<float>(commonItems::singleDouble{theStream}.getDouble()), 0.0F, 100.0F) / 100.0F;
